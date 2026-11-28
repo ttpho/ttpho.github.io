@@ -1093,7 +1093,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const d = Math.hypot(eta[0], eta[1]);
         document.getElementById('ar-read').innerHTML =
             's = ' + nf(sg, 2) + ' + ' + t.toFixed(3).replace('.', ',') + ' i &nbsp;|&nbsp; điểm cuối η(s) = ' + cfmt(eta) +
-            ' &nbsp;|&nbsp; khoảng cách tới O: <b>' + (d < 5e-4 ? '<span class="text-emerald-700">' + d.toExponential(1).replace('.', ',') + ' ≈ 0 → NGHIỆM!</span>' : nf(d, 4)) +
+            ' &nbsp;|&nbsp; khoảng cách tới O: <b>' + (d < 2e-3 ? '<span class="text-emerald-700">' + d.toExponential(1).replace('.', ',') + ' ≈ 0 → NGHIỆM!</span>' : nf(d, 4)) +
             '</b><br>ζ(s) = η(s)/(1 − 2^(1−s)) = ' + cfmt(zeta);
     }
     arS.addEventListener('input', drawArrows); arT.addEventListener('input', drawArrows);
@@ -1199,7 +1199,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     let hue = Math.atan2(z[1], z[0]) * 180 / Math.PI; if (hue < 0) hue += 360;
                     const lr = Math.log2(r);
                     const band = isFinite(lr) ? lr - Math.floor(lr) : 0;
-                    let L = 1 - 1 / (1 + Math.pow(r, 0.55));
+                    let L = 1 - 1 / (1 + Math.pow(r, 0.95));
                     L = 0.08 + 0.84 * L;
                     L *= 0.86 + 0.14 * band;
                     const rgb = isFinite(r) ? hsl2rgb(hue, 0.85, Math.min(0.97, L)) : [255, 255, 255];
