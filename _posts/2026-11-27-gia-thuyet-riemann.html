@@ -1,0 +1,1449 @@
+---
+layout: post
+title: "Giả thuyết Riemann"
+tags: [math, canvas]
+full-width: true
+---
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giả thuyết Riemann bằng hình ảnh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css"
+        integrity="sha384-vlBdW0r3AcZO/HboRPznQNowvexd3fY8qHOWkBi5q7KGgqJ+F48+DceybYmrVbmB" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"
+        integrity="sha384-AtrdNsnxl/75rvBneBVH7DtOvCxSVahR2zWqle1coBKd8DEmLoviqNeJSx64gNAs"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"
+        integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+        onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false});"></script>
+    <style>
+        canvas.plot {
+            display: block;
+            width: 100%;
+            border-radius: 0.75rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            touch-action: pan-y;
+        }
+
+        .katex { font-size: 1em; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; }
+        .swatch { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; vertical-align: -1px; }
+        .line-sw { display: inline-block; width: 1.4rem; height: 0; border-top: 3px solid; vertical-align: 3px; }
+        .line-sw.dash { border-top-style: dashed; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .btn {
+            padding: 0.3rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 600;
+            background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0;
+        }
+        .btn:hover { background: #e2e8f0; }
+        .btn.primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+        .btn.primary:hover { background: #4338ca; }
+        input[type=range] { width: 100%; accent-color: #4f46e5; }
+        .readout { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+        .note { background: #eef2ff; border-left: 4px solid #6366f1; border-radius: 0.5rem; padding: 0.85rem 1rem; }
+        .warn { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 0.5rem; padding: 0.85rem 1rem; }
+        .key { background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 0.5rem; padding: 0.85rem 1rem; }
+        .sieve { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+        .sieve div {
+            text-align: center; font-size: 0.78rem; padding: 0.3rem 0; border-radius: 0.3rem;
+            background: #eef2ff; color: #1e293b; font-weight: 600; transition: all .25s;
+        }
+        .sieve div.gone { background: #f8fafc; color: #cbd5e1; text-decoration: line-through; font-weight: 400; }
+        .sieve div.one { background: #4f46e5; color: #fff; }
+        details summary { cursor: pointer; font-weight: 600; }
+        .tl { border-left: 3px solid #c7d2fe; padding-left: 1rem; }
+        .tl > div { position: relative; padding-bottom: 0.9rem; }
+        .tl > div::before {
+            content: ""; position: absolute; left: -1.43rem; top: 0.35rem; width: 0.75rem; height: 0.75rem;
+            border-radius: 999px; background: #6366f1; border: 2px solid #fff;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+<main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
+
+    <!-- ============ MỞ ĐẦU ============ -->
+    <section class="space-y-4">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900">Giả thuyết Riemann bằng hình ảnh</h2>
+        <p class="text-lg text-slate-600">
+            Năm 1859, nhà toán học Đức <strong>Bernhard Riemann</strong> viết một bài báo dài vỏn vẹn 8 trang về
+            <em>số lượng số nguyên tố nhỏ hơn một số cho trước</em>. Trong đó có một câu ông viết rằng mình
+            “tin là rất có khả năng” nhưng chưa chứng minh được. Hơn 160 năm sau, câu đó vẫn chưa ai chứng minh
+            được, và Viện Toán học Clay treo giải <strong>1 triệu USD</strong> cho lời giải. Đó là
+            <strong>Giả thuyết Riemann</strong>.
+        </p>
+        <p class="text-slate-600">
+            Bài viết này giải thích giả thuyết ấy mà <strong>không cần giải tích phức</strong>: chỉ cần biết vẽ đồ
+            thị trên hệ toạ độ $Oxy$, biết luỹ thừa, và chịu khó nhìn hình. Hình nào có thanh trượt thì bạn cứ kéo
+            thử, vì phần lớn ý tưởng nằm ở hình chứ không nằm ở công thức.
+        </p>
+
+        <div class="card p-5 md:p-6 space-y-4">
+            <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">Phát biểu trong một câu</p>
+            <p class="text-xl md:text-2xl font-semibold text-slate-900 leading-snug">
+                Mọi điểm “đặc biệt” mà hàm zeta $\zeta(s)$ bằng $0$ (trừ các điểm $-2, -4, -6,\dots$) đều nằm trên
+                <span class="text-rose-600">đúng một đường thẳng đứng</span> $x = \tfrac12$.
+            </p>
+            <svg viewBox="0 0 640 400" class="w-full max-w-3xl mx-auto" role="img"
+                aria-label="Dải tới hạn của hàm zeta với các nghiệm nằm trên đường x=1/2">
+                <defs>
+                    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                        <path d="M0,0 L10,5 L0,10 z" fill="#334155" />
+                    </marker>
+                </defs>
+                <!-- dải tới hạn -->
+                <rect x="400" y="10" width="40" height="380" fill="#fde68a" opacity="0.55" />
+                <line x1="400" y1="10" x2="400" y2="390" stroke="#d97706" stroke-dasharray="4 4" />
+                <line x1="440" y1="10" x2="440" y2="390" stroke="#d97706" stroke-dasharray="4 4" />
+                <line x1="420" y1="10" x2="420" y2="390" stroke="#e11d48" stroke-width="2.5" />
+                <!-- trục -->
+                <line x1="40" y1="200" x2="620" y2="200" stroke="#334155" stroke-width="1.5" marker-end="url(#ah)" />
+                <line x1="400" y1="395" x2="400" y2="6" stroke="#334155" stroke-width="1.5" marker-end="url(#ah)" />
+                <text x="606" y="220" font-size="15" fill="#334155" font-style="italic">x = Re s</text>
+                <text x="330" y="20" font-size="15" fill="#334155" font-style="italic">y = Im s</text>
+                <text x="386" y="216" font-size="13" fill="#334155">O</text>
+                <!-- vạch trục x -->
+                <g font-size="12" fill="#64748b" text-anchor="middle">
+                    <text x="320" y="218">−2</text><text x="240" y="218">−4</text><text x="160" y="218">−6</text>
+                    <text x="80" y="218">−8</text><text x="446" y="218">1</text>
+                </g>
+                <!-- nghiệm tầm thường -->
+                <g fill="#2563eb">
+                    <circle cx="320" cy="200" r="6" /><circle cx="240" cy="200" r="6" />
+                    <circle cx="160" cy="200" r="6" /><circle cx="80" cy="200" r="6" />
+                </g>
+                <!-- cực điểm s=1 -->
+                <g stroke="#0f172a" stroke-width="2.5">
+                    <line x1="434" y1="194" x2="446" y2="206" /><line x1="446" y1="194" x2="434" y2="206" />
+                </g>
+                <!-- nghiệm không tầm thường -->
+                <g fill="#e11d48" stroke="#fff" stroke-width="1.5">
+                    <circle cx="420" cy="129.3" r="6" /><circle cx="420" cy="94.9" r="6" />
+                    <circle cx="420" cy="74.9" r="6" /><circle cx="420" cy="47.9" r="6" />
+                    <circle cx="420" cy="35.3" r="6" />
+                    <circle cx="420" cy="270.7" r="6" /><circle cx="420" cy="305.1" r="6" />
+                    <circle cx="420" cy="325.1" r="6" /><circle cx="420" cy="352.1" r="6" />
+                    <circle cx="420" cy="364.7" r="6" />
+                </g>
+                <g font-size="12" fill="#be123c">
+                    <text x="432" y="133">½ + 14,13 i</text>
+                    <text x="432" y="99">½ + 21,02 i</text>
+                    <text x="432" y="79">½ + 25,01 i</text>
+                    <text x="432" y="52">½ + 30,42 i</text>
+                    <text x="432" y="275">½ − 14,13 i</text>
+                </g>
+                <!-- chú thích -->
+                <g font-size="13">
+                    <text x="470" y="300" fill="#b45309">dải tới hạn</text>
+                    <text x="470" y="316" fill="#b45309">0 &lt; x &lt; 1</text>
+                    <line x1="466" y1="296" x2="442" y2="296" stroke="#b45309" />
+                    <text x="460" y="370" fill="#e11d48">đường tới hạn x = ½</text>
+                    <text x="90" y="250" fill="#2563eb">nghiệm “tầm thường”</text>
+                    <text x="90" y="266" fill="#2563eb">−2, −4, −6, …</text>
+                    <text x="470" y="180" fill="#0f172a">s = 1: ζ “nổ” ra ∞</text>
+                </g>
+            </svg>
+            <p class="text-sm text-slate-500 text-center">
+                Hình 0. Bức tranh mà giả thuyết nói tới: mặt phẳng toạ độ, dải màu vàng $0&lt;x&lt;1$, đường đỏ $x=\tfrac12$.
+                Các chấm đỏ là nghiệm đã tìm được, và tất cả đều nằm đúng trên đường đỏ.
+                (Trục tung được co lại cho vừa hình.)
+            </p>
+        </div>
+
+        <p class="text-slate-600">
+            Để hiểu được hình trên, ta phải trả lời bốn câu hỏi: <strong>(1)</strong> vì sao người ta quan tâm đến số
+            nguyên tố? <strong>(2)</strong> $\zeta(s)$ là cái gì? <strong>(3)</strong> “điểm $s$ trên mặt phẳng” nghĩa là
+            sao, khi trước giờ ta chỉ thay số thực vào hàm số? <strong>(4)</strong> nghiệm nằm trên đường $x=\tfrac12$
+            thì có ích gì? Ta đi lần lượt.
+        </p>
+    </section>
+
+    <!-- ============ 1. CẦU THANG SỐ NGUYÊN TỐ ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">1. Cầu thang số nguyên tố $\pi(x)$</h3>
+        <p>
+            Số nguyên tố là số tự nhiên lớn hơn $1$ chỉ chia hết cho $1$ và chính nó: $2, 3, 5, 7, 11, 13, 17,\dots$
+            Chúng là “nguyên tử” của số học, vì mọi số tự nhiên đều phân tích được <em>duy nhất</em> thành tích
+            các số nguyên tố, ví dụ $60 = 2^2\cdot 3\cdot 5$.
+        </p>
+        <p>
+            Câu hỏi tự nhiên: <strong>có bao nhiêu số nguyên tố không vượt quá $x$?</strong> Ta gọi số đó là
+            $\pi(x)$ (chữ $\pi$ ở đây không liên quan tới $3{,}14$). Chẳng hạn $\pi(10)=4$ vì có bốn số $2,3,5,7$.
+            Vẽ $\pi(x)$ trên hệ trục $Oxy$, ta được một <strong>cái cầu thang</strong>: cứ gặp một số nguyên tố thì
+            bước lên một bậc.
+        </p>
+
+        <canvas id="cv-pi" class="plot" data-aspect="0.55"></canvas>
+        <div class="grid md:grid-cols-3 gap-4 items-center">
+            <div class="md:col-span-2">
+                <label class="text-sm font-semibold">Phóng to / thu nhỏ: xem tới $x = $ <span id="pi-x" class="mono"></span></label>
+                <input type="range" id="pi-s" min="0" max="1000" value="120">
+            </div>
+            <div class="text-sm space-y-1">
+                <div><span class="line-sw" style="border-color:#4f46e5"></span> $\pi(x)$: cầu thang thật</div>
+                <div><span class="line-sw dash" style="border-color:#f59e0b"></span> $\dfrac{x}{\ln x}$ (ước lượng thô)</div>
+                <div><span class="line-sw" style="border-color:#10b981"></span> $\mathrm{li}(x)$ (dự đoán tốt hơn của Gauss)</div>
+            </div>
+        </div>
+        <div id="pi-read" class="readout bg-slate-50 rounded-lg p-3"></div>
+
+        <p>
+            Kéo thanh trượt sang phải và bạn sẽ thấy một điều lạ: <strong>nhìn gần</strong> thì cầu thang lởm chởm,
+            khó đoán (số nguyên tố tiếp theo sau $113$ là $127$, cách nhau tận $14$, nhưng $137$ và $139$ thì sát
+            nhau). <strong>Nhìn xa</strong> thì cầu thang lại mượt như một đường cong. Năm 15 tuổi, Gauss đếm số
+            nguyên tố trong từng khoảng và đoán rằng <em>quanh số $t$, cứ khoảng $\ln t$ số thì có một số nguyên tố</em>.
+            Nói cách khác, “mật độ” số nguyên tố quanh $t$ xấp xỉ $\dfrac{1}{\ln t}$. Cộng dồn mật độ ấy, tức là
+            lấy diện tích dưới đường cong $y=\dfrac{1}{\ln t}$, ta được hàm tích phân logarit:
+        </p>
+        <p>$$ \pi(x) \approx \mathrm{li}(x) = \int_0^x \frac{dt}{\ln t}. $$</p>
+        <p>
+            Điều này được chứng minh năm 1896 với tên <strong>Định lý số nguyên tố</strong>. Nhưng định lý chỉ nói
+            tỉ số $\pi(x)/\mathrm{li}(x)\to 1$, tức là sai số nhỏ <em>so với</em> $x$. Câu hỏi khó hơn nhiều là:
+            <strong>đường cong xanh lệch khỏi cầu thang nhiều nhất bao nhiêu?</strong> Giả thuyết Riemann chính là
+            câu trả lời cho câu hỏi đó. Ta sẽ quay lại ở mục 10.
+        </p>
+    </section>
+
+    <!-- ============ 2. TỔNG VÔ HẠN ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">2. Cộng mãi mà vẫn không vượt quá một số?</h3>
+        <p>
+            Xét hai tổng vô hạn quen thuộc:
+        </p>
+        <p>$$ 1+\frac12+\frac13+\frac14+\dots \qquad\text{và}\qquad 1+\frac1{2^2}+\frac1{3^2}+\frac1{4^2}+\dots $$</p>
+        <p>
+            Tổng thứ nhất (chuỗi điều hoà) <strong>lớn dần mãi không giới hạn</strong>, dù rất chậm: cộng một
+            triệu số hạng mới được khoảng $14{,}4$. Tổng thứ hai thì <strong>dừng lại ở một con số</strong>. Năm
+            1734, Euler tìm ra con số đó và làm cả châu Âu kinh ngạc:
+        </p>
+        <p>$$ 1+\frac1{4}+\frac1{9}+\frac1{16}+\dots = \frac{\pi^2}{6} \approx 1{,}6449. $$</p>
+        <p>Hình dưới cho thấy sự khác nhau đó bằng hình học: mỗi số hạng $\tfrac1n$ là cạnh của một hình vuông,
+            còn $\tfrac{1}{n^2}$ là diện tích của nó.</p>
+
+        <canvas id="cv-sq" class="plot" data-aspect="0.32"></canvas>
+        <p class="text-sm text-slate-500">
+            Hình 2a. Các hình vuông cạnh $1, \tfrac12, \tfrac13,\dots$ xếp nối nhau. Tổng <em>chiều dài</em> đáy
+            $1+\tfrac12+\tfrac13+\dots$ dài ra vô hạn, nhưng tổng <em>diện tích</em> $1+\tfrac14+\tfrac19+\dots$ thì
+            không bao giờ vượt quá diện tích hình chữ nhật xám $1\times 1{,}645$.
+        </p>
+
+        <p>
+            Thay số mũ $2$ bằng một số $s$ bất kỳ, ta được <strong>hàm zeta của Riemann</strong>:
+        </p>
+        <p>$$ \boxed{\;\zeta(s) = 1 + \frac{1}{2^s} + \frac{1}{3^s} + \frac{1}{4^s} + \dots = \sum_{n=1}^{\infty} \frac{1}{n^s}\;} $$</p>
+        <p>Kéo thanh trượt để đổi $s$ và quan sát đường tổng dồn (đỏ) có dừng lại hay không.</p>
+
+        <canvas id="cv-ser" class="plot" data-aspect="0.5"></canvas>
+        <div class="grid md:grid-cols-3 gap-4 items-center">
+            <div class="md:col-span-2">
+                <label class="text-sm font-semibold">Số mũ $s = $ <span id="ser-sv" class="mono"></span></label>
+                <input type="range" id="ser-s" min="30" max="300" value="200">
+            </div>
+            <div class="text-sm space-y-1">
+                <div><span class="swatch" style="background:#c7d2fe"></span> cột cao $\dfrac{1}{n^s}$</div>
+                <div><span class="line-sw" style="border-color:#e11d48"></span> tổng dồn $S_N = \sum_{n\le N} \frac1{n^s}$</div>
+                <div><span class="line-sw dash" style="border-color:#10b981"></span> giá trị $\zeta(s)$ (nếu có)</div>
+            </div>
+        </div>
+        <div id="ser-read" class="readout bg-slate-50 rounded-lg p-3"></div>
+        <div class="note text-sm">
+            <strong>Kết luận mục 2:</strong> với số thực $s&gt;1$, tổng hội tụ và $\zeta(s)$ là một số hữu hạn
+            ($\zeta(2)=\pi^2/6$, $\zeta(4)=\pi^4/90$, …). Với $s\le 1$, tổng phình ra vô hạn. Riemann sẽ tìm
+            cách “cứu” những giá trị $s$ đó ở mục 5.
+        </div>
+    </section>
+
+    <!-- ============ 3. EULER ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">3. Phép màu của Euler: $\zeta$ “biết” mọi số nguyên tố</h3>
+        <p>
+            Thoạt nhìn, $\zeta(s)$ chẳng dính gì tới số nguyên tố, vì nó cộng <em>tất cả</em> các số tự nhiên. Euler
+            phát hiện ra sợi dây liên kết bằng một mẹo giống hệt <strong>sàng Eratosthenes</strong>. Nhân hai vế với
+            $\tfrac{1}{2^s}$:
+        </p>
+        <p>$$ \frac{1}{2^s}\zeta(s) = \frac1{2^s}+\frac1{4^s}+\frac1{6^s}+\frac1{8^s}+\dots $$</p>
+        <p>
+            đúng bằng các số hạng có <em>mẫu chẵn</em>. Lấy $\zeta(s)$ trừ đi, mọi số chẵn biến mất:
+        </p>
+        <p>$$ \Big(1-\frac1{2^s}\Big)\zeta(s) = 1 + \frac1{3^s}+\frac1{5^s}+\frac1{7^s}+\frac1{9^s}+\dots $$</p>
+        <p>Làm tiếp với $3$, rồi $5$, $7$, … Mỗi bước xoá sạch bội của một số nguyên tố. Bấm thử:</p>
+
+        <div class="grid md:grid-cols-5 gap-5 items-start">
+            <div class="md:col-span-3">
+                <div id="sieve" class="sieve"></div>
+            </div>
+            <div class="md:col-span-2 space-y-3">
+                <div class="flex flex-wrap gap-2">
+                    <button class="btn primary" id="sv-next">Nhân thêm một thừa số</button>
+                    <button class="btn" id="sv-all">Chạy hết</button>
+                    <button class="btn" id="sv-reset">Làm lại</button>
+                </div>
+                <div id="sv-formula" class="bg-slate-50 rounded-lg p-3 text-sm overflow-x-auto"></div>
+                <p id="sv-text" class="text-sm text-slate-600"></p>
+            </div>
+        </div>
+
+        <p>
+            Nếu sàng qua <em>mọi</em> số nguyên tố, ô duy nhất còn sót lại là số $1$. Vì vậy
+            $\zeta(s)\cdot\prod_p\big(1-\tfrac1{p^s}\big) = 1$, hay
+        </p>
+        <p>$$ \boxed{\;\zeta(s) = \frac{1}{1-\frac1{2^s}}\cdot\frac{1}{1-\frac1{3^s}}\cdot\frac{1}{1-\frac1{5^s}}\cdot\frac{1}{1-\frac1{7^s}}\cdots\;} \qquad(\text{tích Euler, 1737}) $$</p>
+        <div class="key text-sm">
+            <strong>Ý nghĩa:</strong> vế trái là tổng trên <em>mọi số tự nhiên</em>, vế phải là tích trên <em>chỉ các
+            số nguyên tố</em>. Hàm $\zeta$ là một “máy dịch” giữa hai thế giới. Mọi bí mật của dãy số nguyên tố đều
+            được mã hoá vào $\zeta$, và Riemann nhận ra rằng chìa khoá giải mã nằm ở <strong>các điểm mà $\zeta$
+            bằng $0$</strong>.
+        </div>
+        <p class="text-sm text-slate-500">
+            (Hệ quả nhỏ: khi $s\to 1$, vế trái thành chuỗi điều hoà, tức là vô hạn. Nếu chỉ có hữu hạn số nguyên tố thì
+            vế phải là tích hữu hạn số, phải hữu hạn. Vậy có <strong>vô hạn số nguyên tố</strong>. Đây là một chứng
+            minh khác với chứng minh của Euclid.)
+        </p>
+    </section>
+
+    <!-- ============ 4. SỐ PHỨC ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">4. Số phức chỉ là một điểm trên mặt phẳng $Oxy$</h3>
+        <p>
+            Đến đây Riemann làm một việc táo bạo: thay vào $s$ không phải số thực, mà là <strong>số phức</strong>.
+            Đừng sợ chữ “phức”. Một số phức $z = a + b\,i$ (với $i^2=-1$) chỉ là <strong>một điểm $(a;b)$ trên mặt
+            phẳng toạ độ</strong>, hay tương đương, <strong>một mũi tên từ gốc $O$</strong> tới điểm đó.
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-6 items-center">
+            <svg viewBox="0 0 320 240" class="w-full max-w-sm mx-auto" role="img" aria-label="Số phức là một mũi tên">
+                <defs>
+                    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                        <path d="M0,0 L10,5 L0,10 z" fill="#334155" />
+                    </marker>
+                    <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M0,0 L10,5 L0,10 z" fill="#4f46e5" />
+                    </marker>
+                </defs>
+                <line x1="20" y1="200" x2="305" y2="200" stroke="#334155" marker-end="url(#ah2)" />
+                <line x1="50" y1="230" x2="50" y2="12" stroke="#334155" marker-end="url(#ah2)" />
+                <text x="294" y="218" font-size="13" font-style="italic">x</text>
+                <text x="58" y="20" font-size="13" font-style="italic">y</text>
+                <text x="36" y="216" font-size="12">O</text>
+                <line x1="230" y1="200" x2="230" y2="80" stroke="#94a3b8" stroke-dasharray="4 3" />
+                <line x1="50" y1="80" x2="230" y2="80" stroke="#94a3b8" stroke-dasharray="4 3" />
+                <line x1="50" y1="200" x2="228" y2="81" stroke="#4f46e5" stroke-width="3" marker-end="url(#ah3)" />
+                <circle cx="230" cy="80" r="4" fill="#4f46e5" />
+                <text x="238" y="74" font-size="14" fill="#4f46e5">z = a + bi</text>
+                <text x="226" y="218" font-size="13">a</text>
+                <text x="36" y="84" font-size="13">b</text>
+                <path d="M 95 200 A 45 45 0 0 0 87.4 175" fill="none" stroke="#e11d48" stroke-width="2" />
+                <text x="100" y="188" font-size="13" fill="#e11d48">φ</text>
+                <text x="118" y="128" font-size="13" fill="#4f46e5" transform="rotate(-33 118 128)">độ dài r = |z|</text>
+            </svg>
+            <div class="space-y-2">
+                <p>Mỗi mũi tên được xác định bởi hai thứ: <strong>độ dài</strong> $r$ và <strong>góc quay</strong> $\varphi$ so
+                    với trục $Ox$:</p>
+                <p>$$ z = r(\cos\varphi + i\sin\varphi). $$</p>
+                <p><strong>Cộng</strong> hai số phức = <strong>nối đuôi</strong> hai mũi tên (giống cộng vectơ lớp 10).</p>
+                <p>Ta chỉ cần thêm <strong>một công thức</strong> (công thức Euler), chấp nhận như một sự thật:</p>
+                <p>$$ e^{i\varphi} = \cos\varphi + i\sin\varphi, $$</p>
+                <p>tức là $e^{i\varphi}$ là mũi tên <strong>dài đúng $1$, quay góc $\varphi$</strong> (radian).</p>
+            </div>
+        </div>
+
+        <p>Bây giờ ta xem $\dfrac1{n^s}$ là gì khi $s = \sigma + i\,t$ là một điểm trên mặt phẳng. Dùng quy tắc luỹ
+            thừa $n^{a+b}=n^a n^b$ và $n = e^{\ln n}$:</p>
+        <p>$$ \frac{1}{n^s} = \frac{1}{n^{\sigma}}\cdot n^{-it} = \underbrace{\frac{1}{n^{\sigma}}}_{\text{độ dài}}\cdot \underbrace{e^{-i\,t\ln n}}_{\text{quay góc } -t\ln n}. $$</p>
+        <div class="key text-sm">
+            <strong>Câu quan trọng nhất của bài:</strong> số hạng thứ $n$ của $\zeta(s)$ là một <strong>mũi tên dài
+            $\dfrac1{n^\sigma}$, quay một góc $t\ln n$</strong> (theo chiều kim đồng hồ). Phần thực $\sigma$ quyết định mũi
+            tên <em>ngắn đi nhanh hay chậm</em>, phần ảo $t$ quyết định nó <em>xoay nhanh hay chậm</em>. Tính $\zeta(s)$
+            nghĩa là <strong>nối đuôi vô hạn mũi tên</strong> và xem điểm cuối nằm ở đâu.
+        </div>
+    </section>
+
+    <!-- ============ 5. ĐƯỜNG GẤP KHÚC ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">5. Nối đuôi các mũi tên: $\zeta(s)=0$ nghĩa là quay về gốc $O$</h3>
+        <p>
+            Vấn đề: khi $\sigma\le 1$, các mũi tên $\tfrac1{n^\sigma}$ ngắn đi quá chậm nên đường nối đuôi không
+            dừng lại (giống chuỗi điều hoà). Có một mẹo đơn giản: <strong>đảo chiều xen kẽ</strong> các mũi tên, cộng
+            mũi tên lẻ, trừ mũi tên chẵn:
+        </p>
+        <p>$$ \eta(s) = 1 - \frac{1}{2^s} + \frac1{3^s} - \frac1{4^s} + \dots $$</p>
+        <p>
+            Tổng đan dấu này hội tụ với mọi $\sigma&gt;0$. Lấy $\zeta(s)$ trừ đi hai lần các số hạng chẵn (tức là
+            $2\cdot\frac{1}{2^s}\zeta(s)$, xem mục 3), ta được đúng $\eta(s)$, nên
+        </p>
+        <p>$$ \eta(s) = \Big(1 - \frac{2}{2^{s}}\Big)\,\zeta(s) \quad\Longrightarrow\quad \zeta(s) = \frac{\eta(s)}{1-2^{1-s}}. $$</p>
+        <p>
+            Công thức bên phải có nghĩa ngay cả khi $0&lt;\sigma\le1$, nơi tổng ban đầu đã “hỏng”. Đó là cách Riemann
+            <strong>mở rộng</strong> $\zeta$ ra toàn bộ dải $0&lt;\sigma&lt;1$. Quan trọng hơn: trong dải này, thừa số
+            $1-2^{1-s}$ không bao giờ bằng $0$, nên
+        </p>
+        <p class="text-center font-semibold text-indigo-700">$\zeta(s) = 0 \iff \eta(s)=0 \iff$ đường gấp khúc các mũi tên đan dấu kết thúc đúng tại gốc $O$.</p>
+
+        <canvas id="cv-arrow" class="plot" data-aspect="0.62"></canvas>
+        <div class="grid md:grid-cols-2 gap-4">
+            <div>
+                <label class="text-sm font-semibold">Phần thực $\sigma = $ <span id="ar-sv" class="mono"></span></label>
+                <input type="range" id="ar-s" min="5" max="150" value="50">
+            </div>
+            <div>
+                <label class="text-sm font-semibold">Phần ảo $t = $ <span id="ar-tv" class="mono"></span></label>
+                <input type="range" id="ar-t" min="0" max="45000" value="10000">
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+            <span class="text-sm font-semibold">Nhảy tới nghiệm:</span>
+            <button class="btn" data-zero="0">$\rho_1$</button>
+            <button class="btn" data-zero="1">$\rho_2$</button>
+            <button class="btn" data-zero="2">$\rho_3$</button>
+            <button class="btn" data-zero="3">$\rho_4$</button>
+            <button class="btn" data-zero="4">$\rho_5$</button>
+            <button class="btn" id="ar-off">Lệch ra $\sigma = 0{,}6$</button>
+        </div>
+        <div id="ar-read" class="readout bg-slate-50 rounded-lg p-3"></div>
+        <p class="text-sm text-slate-500">
+            Hình 5. Mũi tên thứ $n$ dài $\tfrac1{n^\sigma}$, quay góc $t\ln n$, đổi hướng xen kẽ. 30 mũi tên đầu được vẽ
+            có màu, phần còn lại (hàng nghìn mũi tên ngắn dần) là đường xám mảnh. Chấm đỏ là điểm cuối thật sự $\eta(s)$.
+        </p>
+        <div class="note text-sm space-y-2">
+            <p><strong>Thử nghiệm:</strong> bấm $\rho_1$. Đường gấp khúc xoắn ốc rồi đi đúng về gốc $O$, nên
+                $s = \tfrac12 + 14{,}1347\,i$ là một nghiệm của $\zeta$. Bây giờ giữ nguyên $t$ và kéo $\sigma$ lệch
+                khỏi $0{,}5$ một chút: điểm cuối rời khỏi $O$ ngay lập tức.</p>
+            <p>Với $\sigma$ khác $\tfrac12$, bạn có thể kéo $t$ bao nhiêu tuỳ thích nhưng điểm cuối không bao giờ về
+                đúng $O$. <strong>Giả thuyết Riemann khẳng định điều đó đúng với mọi $t$, kể cả những $t$ khổng lồ mà
+                không máy tính nào thử hết được.</strong></p>
+        </div>
+    </section>
+
+    <!-- ============ 6. NGHIỆM TẦM THƯỜNG ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">6. Còn bên trái trục tung thì sao? Nghiệm “tầm thường”</h3>
+        <p>
+            Riemann còn tìm ra một <strong>đối xứng gương</strong> tuyệt đẹp (phương trình hàm): giá trị của $\zeta$
+            tại $s$ và tại $1-s$ (hai điểm đối xứng qua điểm $\tfrac12$) liên hệ với nhau bằng một công thức cụ thể:
+        </p>
+        <p>$$ \zeta(s) = 2^s\pi^{s-1}\,\sin\!\Big(\frac{\pi s}{2}\Big)\,\Gamma(1-s)\,\zeta(1-s). $$</p>
+        <p>
+            Không cần hiểu hết công thức; chỉ cần để ý thừa số $\sin\!\big(\frac{\pi s}{2}\big)$. Nó bằng $0$ khi
+            $s = -2, -4, -6, \dots$, nên $\zeta$ cũng bằng $0$ tại các điểm đó. Những nghiệm này dễ tìm, chẳng có gì bí
+            ẩn, nên được gọi là <strong>nghiệm tầm thường</strong>. Đây là đồ thị $y=\zeta(x)$ với $x$ thực, trên hệ
+            trục $Oxy$ quen thuộc:
+        </p>
+        <canvas id="cv-real" class="plot" data-aspect="0.5"></canvas>
+        <div class="flex flex-wrap gap-2 items-center">
+            <button class="btn primary" id="re-zoom">Phóng to trục tung ×40</button>
+            <span class="text-sm text-slate-500">để nhìn rõ các nghiệm $-2,-4,-6,\dots$</span>
+        </div>
+        <div class="note text-sm">
+            <strong>Mấy giá trị “kỳ quặc” nhưng đúng:</strong> $\zeta(0) = -\tfrac12$, và $\zeta(-1) = -\tfrac1{12}$.
+            Đây là nguồn gốc của câu nói nổi tiếng trên mạng “$1+2+3+4+\dots = -\tfrac1{12}$”. Thực ra tổng đó vẫn là
+            vô hạn; $-\tfrac1{12}$ chỉ là giá trị của <em>hàm đã được mở rộng</em> tại $s=-1$, không phải kết quả của
+            phép cộng.
+        </div>
+        <p>
+            Nhờ đối xứng gương, ta biết thêm: <strong>mọi nghiệm còn lại (không tầm thường) đều nằm trong dải
+            $0&lt;\sigma&lt;1$</strong>, và chúng xuất hiện <strong>đối xứng</strong>: nếu $\rho$ là nghiệm thì điểm đối
+            xứng qua trục $Ox$ và điểm đối xứng qua đường $x=\tfrac12$ cũng là nghiệm. Một nghiệm nằm <em>ngoài</em>
+            đường $x=\tfrac12$ sẽ kéo theo cả một bộ 4 điểm đối xứng. Giả thuyết Riemann nói rằng không có bộ 4 nào như
+            thế: mọi nghiệm đều nằm ngay trên trục đối xứng.
+        </p>
+    </section>
+
+    <!-- ============ 7. BẢN ĐỒ MÀU ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">7. Bản đồ màu: chụp ảnh toàn bộ hàm $\zeta$</h3>
+        <p>
+            Hàm $\zeta$ nhận một điểm $s$ và trả về một điểm $\zeta(s)$, nên không vẽ đồ thị kiểu $y=f(x)$ được (cần 4
+            chiều!). Mẹo của các nhà toán học là <strong>tô màu</strong>: mỗi điểm $s$ trên mặt phẳng được tô theo
+            <em>hướng</em> của mũi tên $\zeta(s)$ (đỏ = hướng sang phải, vàng/xanh lá = lên trên, xanh dương = sang trái,
+            tím = xuống dưới), và <em>độ sáng</em> theo độ dài: càng gần $0$ càng tối đen.
+        </p>
+        <div class="grid md:grid-cols-5 gap-6 items-start">
+            <div class="md:col-span-3">
+                <canvas id="cv-dom" class="plot" data-aspect="1.15" style="cursor:crosshair"></canvas>
+            </div>
+            <div class="md:col-span-2 space-y-3 text-sm">
+                <div id="dom-read" class="readout bg-slate-50 rounded-lg p-3">Rê chuột / chạm lên hình để xem giá trị $\zeta(s)$.</div>
+                <p>
+                    <strong>Cách đọc:</strong> các <strong>điểm đen</strong> là nơi $\zeta(s)=0$. Quanh mỗi điểm đen, màu
+                    sắc xoay đủ một vòng cầu vồng, giống như mọi múi giờ gặp nhau ở Bắc Cực. Điểm trắng sáng tại $s=1$ là
+                    nơi $\zeta$ lớn vô hạn (chuỗi điều hoà).
+                </p>
+                <p>
+                    Nhìn kỹ: tất cả điểm đen trong dải vàng đều nằm thẳng hàng trên đường đỏ $x = \tfrac12$, không
+                    chệch một li. Bạn có thể rê chuột lên một điểm đen để kiểm tra $|\zeta(s)|$ rất nhỏ ở đó.
+                </p>
+                <div class="flex items-center gap-2">
+                    <span>màu theo hướng của $\zeta(s)$:</span>
+                    <span style="display:inline-block;width:110px;height:12px;border-radius:6px;background:linear-gradient(90deg,hsl(0,85%,50%),hsl(60,85%,50%),hsl(120,85%,45%),hsl(180,85%,45%),hsl(240,85%,55%),hsl(300,85%,50%),hsl(360,85%,50%))"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 8. ĐƯỜNG CONG ĐI QUA O ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">8. Đi dọc đường tới hạn: đường cong cứ quay về gốc $O$</h3>
+        <p>
+            Một cách nhìn khác: cho điểm $s = \sigma + it$ <strong>chạy dọc một đường thẳng đứng</strong> (giữ $\sigma$,
+            tăng dần $t$), và vẽ điểm $\zeta(s)$ tương ứng. Ta được một đường cong trên mặt phẳng. Với $\sigma = \tfrac12$,
+            đường cong cứ vẽ những vòng lặp và <strong>đi xuyên qua gốc $O$ hết lần này tới lần khác</strong>. Mỗi lần
+            đi qua $O$ là một nghiệm.
+        </p>
+        <canvas id="cv-curve" class="plot" data-aspect="0.62"></canvas>
+        <div class="grid md:grid-cols-2 gap-4">
+            <div>
+                <label class="text-sm font-semibold">Đường thẳng đứng $x = \sigma = $ <span id="cu-sv" class="mono"></span></label>
+                <input type="range" id="cu-s" min="20" max="80" value="50">
+            </div>
+            <div>
+                <label class="text-sm font-semibold">Chạy tới $t = $ <span id="cu-tv" class="mono"></span></label>
+                <input type="range" id="cu-t" min="0" max="5000" value="2600">
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <button class="btn primary" id="cu-play">▶ Chạy</button>
+            <button class="btn" id="cu-half">Về $\sigma = 0{,}5$</button>
+        </div>
+        <div id="cu-read" class="readout bg-slate-50 rounded-lg p-3"></div>
+        <p class="text-sm text-slate-500">
+            Hình 8. Đường cong $t \mapsto \zeta(\sigma+it)$, màu đổi dần theo $t$. Mũi tên đậm nối $O$ với vị trí hiện tại.
+            Chấm đỏ đánh dấu những lần đường cong đi qua $O$ (chỉ xuất hiện khi $\sigma=0{,}5$).
+        </p>
+        <div class="note text-sm">
+            Kéo $\sigma$ thành $0{,}4$ hoặc $0{,}6$ rồi bấm Chạy: các vòng lặp vẫn có, vẫn “sượt qua” gần $O$, nhưng
+            <strong>không bao giờ chạm đúng $O$</strong>. Chỉ ở $\sigma=0{,}5$ đường cong mới đâm thẳng vào gốc toạ độ.
+        </div>
+    </section>
+
+    <!-- ============ 8b. Z(t) ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">9. Biến bài toán 2 chiều thành đồ thị $y = Z(t)$ quen thuộc</h3>
+        <p>
+            Trên đường $\sigma=\tfrac12$, ta có thể xoay mũi tên $\zeta(\tfrac12+it)$ một góc $\theta(t)$ được chọn khéo
+            léo để nó <strong>luôn nằm trên trục hoành</strong>. Kết quả là một hàm số thực bình thường, gọi là hàm
+            <strong>$Z$ của Hardy</strong>:
+        </p>
+        <p>$$ Z(t) = e^{i\theta(t)}\,\zeta\big(\tfrac12+it\big) \in \mathbb{R}, \qquad |Z(t)| = \big|\zeta\big(\tfrac12+it\big)\big|. $$</p>
+        <p>
+            Thế là việc tìm nghiệm trên đường tới hạn trở thành bài toán lớp 10: <strong>tìm giao điểm của đồ thị
+            $y=Z(t)$ với trục $Ox$</strong>. Mỗi lần đồ thị đổi dấu là có một nghiệm. Máy tính dùng đúng cách này để
+            kiểm tra hàng nghìn tỷ nghiệm.
+        </p>
+        <canvas id="cv-z" class="plot" data-aspect="0.42"></canvas>
+        <div>
+            <label class="text-sm font-semibold">Xem tới $t = $ <span id="z-tv" class="mono"></span></label>
+            <input type="range" id="z-t" min="20" max="300" value="60">
+        </div>
+        <div id="z-read" class="readout bg-slate-50 rounded-lg p-3"></div>
+        <p class="text-sm text-slate-600">
+            Riemann còn ước lượng được <em>số</em> nghiệm có phần ảo trong $(0;T]$:
+            $N(T) \approx \dfrac{T}{2\pi}\ln\dfrac{T}{2\pi} - \dfrac{T}{2\pi} + \dfrac78$. Số nghiệm mà đồ thị $Z$ cắt
+            trục $Ox$ khớp đúng với ước lượng đó, nghĩa là <strong>không có nghiệm nào trốn ra ngoài đường tới
+            hạn</strong>, ít nhất là trong phạm vi đã kiểm tra.
+        </p>
+    </section>
+
+    <!-- ============ 9. TẠI SAO QUAN TRỌNG ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">10. Vì sao quan trọng: các nghiệm là “nốt nhạc” của số nguyên tố</h3>
+        <p>
+            Đây là phát hiện đẹp nhất của Riemann. Thay vì đếm $1$ tại mỗi số nguyên tố, ta đếm có trọng số: cộng
+            $\ln p$ tại mỗi số nguyên tố $p$ và cả tại các luỹ thừa $p^2, p^3,\dots$ Ta được một cầu thang mới $\psi(x)$
+            (hàm Chebyshev), về bản chất chứa cùng thông tin với $\pi(x)$ nhưng gọn hơn, vì $\psi(x)\approx x$. Riemann
+            (và sau đó von Mangoldt) chứng minh <strong>công thức tường minh</strong>:
+        </p>
+        <p>$$ \psi(x) = \underbrace{x}_{\text{đường thẳng}} \;-\; \sum_{\rho}\frac{x^{\rho}}{\rho} \;-\; \ln(2\pi) - \tfrac12\ln\!\big(1-x^{-2}\big), $$</p>
+        <p>
+            trong đó tổng chạy qua <strong>tất cả nghiệm không tầm thường $\rho$</strong>. Mỗi cặp nghiệm
+            $\rho = \tfrac12 \pm i\gamma$ đóng góp một <strong>làn sóng</strong>:
+        </p>
+        <p>$$ -\frac{x^{\rho}}{\rho}-\frac{x^{\bar\rho}}{\bar\rho} = -\frac{2\sqrt{x}}{|\rho|}\cos\!\big(\gamma\ln x - \varphi_\rho\big). $$</p>
+        <p>
+            Đường thẳng $y=x$ cộng với càng nhiều làn sóng thì càng giống cái cầu thang. Kéo thanh trượt để thêm dần
+            từng nghiệm (từng “nốt nhạc”) và xem đường cong bị uốn thành bậc thang ngay tại các số nguyên tố:
+        </p>
+        <canvas id="cv-psi" class="plot" data-aspect="0.5"></canvas>
+        <div class="grid md:grid-cols-3 gap-4 items-center">
+            <div class="md:col-span-2">
+                <label class="text-sm font-semibold">Dùng $K = $ <span id="psi-kv" class="mono"></span> cặp nghiệm đầu tiên</label>
+                <input type="range" id="psi-k" min="0" max="138" value="10">
+            </div>
+            <div class="text-sm space-y-1">
+                <div><span class="line-sw" style="border-color:#94a3b8"></span> cầu thang thật $\psi(x)$</div>
+                <div><span class="line-sw" style="border-color:#e11d48"></span> $x$ + $K$ làn sóng</div>
+                <div><span class="line-sw dash" style="border-color:#10b981"></span> đường thẳng $y=x$</div>
+            </div>
+        </div>
+        <div class="key text-sm space-y-2">
+            <p><strong>Đây là lý do giả thuyết quan trọng.</strong> Biên độ mỗi làn sóng tỉ lệ với $x^{\mathrm{Re}\,\rho}$.
+                Nếu mọi nghiệm có $\mathrm{Re}\,\rho = \tfrac12$ thì mọi làn sóng chỉ cao cỡ $\sqrt{x}$: các số nguyên tố
+                lệch khỏi đường trung bình <strong>ít nhất có thể</strong>, giống như tung đồng xu ngẫu nhiên.</p>
+            <p>Nếu có một nghiệm “lạc loài” với $\mathrm{Re}\,\rho = 0{,}8$, làn sóng của nó sẽ cao cỡ $x^{0{,}8}$, lớn
+                hơn hẳn mọi sóng khác, và các số nguyên tố sẽ có một kiểu “nhịp điệu” bất thường. Giả thuyết Riemann
+                nói rằng <strong>bản nhạc của số nguyên tố không có nốt nào lạc điệu</strong>.</p>
+        </div>
+
+        <h4 class="text-lg font-bold text-slate-900 pt-2">Sai số được khoanh vùng</h4>
+        <p>
+            Cụ thể, năm 1976 Schoenfeld chứng minh: <strong>nếu</strong> giả thuyết Riemann đúng thì với mọi $x\ge 2657$,
+        </p>
+        <p>$$ \big|\pi(x) - \mathrm{li}(x)\big| &lt; \frac{\sqrt{x}\,\ln x}{8\pi}. $$</p>
+        <p>Hình dưới vẽ hiệu $\pi(x)-\mathrm{li}(x)$ (sai số của dự đoán Gauss ở mục 1) và hai đường biên đó:</p>
+        <canvas id="cv-err" class="plot" data-aspect="0.45"></canvas>
+        <div>
+            <label class="text-sm font-semibold">Xem tới $x = $ <span id="err-xv" class="mono"></span></label>
+            <input type="range" id="err-x" min="0" max="1000" value="1000">
+        </div>
+        <p class="text-sm text-slate-500">
+            Hình 10b. Đường tím là sai số thật (tính bằng sàng tới $10^6$). Vùng xanh là “hành lang” mà giả thuyết
+            Riemann hứa hẹn. Sai số vẫn nằm gọn trong hành lang. Chứng minh được giả thuyết nghĩa là chứng minh
+            sai số <em>mãi mãi</em> không thoát ra ngoài.
+        </p>
+    </section>
+
+    <!-- ============ 10. ĐÃ BIẾT GÌ ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">11. Loài người đã đi được bao xa?</h3>
+        <div class="tl text-sm">
+            <div><strong>1737 — Euler</strong>: tìm ra tích Euler, nối $\zeta$ với số nguyên tố (mục 3).</div>
+            <div><strong>1859 — Riemann</strong>: bài báo 8 trang, xét $\zeta$ trên mặt phẳng phức, đưa ra công thức
+                tường minh và phát biểu giả thuyết.</div>
+            <div><strong>1896 — Hadamard &amp; de la Vallée Poussin</strong>: chứng minh Định lý số nguyên tố, nhờ chỉ
+                ra $\zeta$ không có nghiệm trên đường $\sigma = 1$ (mép phải của dải vàng).</div>
+            <div><strong>1900 — Hilbert</strong>: đưa giả thuyết vào danh sách 23 bài toán lớn của thế kỷ 20 (bài số 8).</div>
+            <div><strong>1914 — Hardy</strong>: chứng minh có <em>vô hạn</em> nghiệm nằm trên đường $\sigma=\tfrac12$.</div>
+            <div><strong>1932 — Siegel</strong>: đọc ghi chép tay của Riemann và phát hiện ông đã tính tay vài nghiệm
+                đầu bằng một công thức rất tinh vi (công thức Riemann–Siegel).</div>
+            <div><strong>1972 — Montgomery &amp; Dyson</strong>: khoảng cách giữa các nghiệm phân bố giống hệt khoảng cách
+                giữa các mức năng lượng trong hạt nhân nguyên tử nặng. Đến nay vẫn chưa ai giải thích được vì sao.</div>
+            <div><strong>1989 — Conrey</strong>: ít nhất $40\%$ số nghiệm nằm trên đường tới hạn (năm 2020 được nâng lên hơn $41\%$).</div>
+            <div><strong>2000 — Viện Clay</strong>: chọn là một trong 7 Bài toán Thiên niên kỷ, giải thưởng 1 triệu USD.</div>
+            <div><strong>2004 — Gourdon</strong>: máy tính kiểm tra <strong>$10^{13}$ (mười nghìn tỷ)</strong> nghiệm đầu
+                tiên, tất cả đều nằm trên đường $\sigma=\tfrac12$.</div>
+        </div>
+        <div class="warn text-sm">
+            <strong>Vì sao kiểm tra 10 nghìn tỷ nghiệm vẫn chưa đủ?</strong> Vì trong lý thuyết số, có những hiện tượng
+            chỉ xuất hiện ở các số lớn khủng khiếp. Ví dụ, ở Hình 10b đường tím luôn nằm <em>dưới</em> trục hoành
+            ($\pi(x)&lt;\mathrm{li}(x)$) với mọi $x$ mà máy tính từng kiểm tra. Vậy mà năm 1914 Littlewood chứng minh
+            rằng sớm muộn gì nó cũng vượt lên trên, lần đầu tiên ở đâu đó dưới $10^{317}$, một con số vượt xa mọi máy
+            tính. Trong toán học, “thử rất nhiều” không bao giờ thay được chứng minh.
+        </div>
+    </section>
+
+    <!-- ============ TÓM TẮT ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">Tóm tắt bằng 6 dòng</h3>
+        <ol class="list-decimal pl-6 space-y-1">
+            <li>Số nguyên tố trông hỗn loạn khi nhìn gần nhưng có quy luật khi nhìn xa: $\pi(x)\approx\mathrm{li}(x)$.</li>
+            <li>$\zeta(s) = 1+\frac1{2^s}+\frac1{3^s}+\dots$ và tích Euler cho thấy $\zeta$ chứa toàn bộ thông tin về số nguyên tố.</li>
+            <li>Với $s = \sigma+it$ là một điểm trên mặt phẳng, mỗi số hạng $\frac1{n^s}$ là một mũi tên dài $n^{-\sigma}$, quay góc $t\ln n$.</li>
+            <li>$\zeta(s)=0$ nghĩa là đường nối đuôi các mũi tên (đan dấu) quay về đúng gốc $O$.</li>
+            <li><strong>Giả thuyết Riemann:</strong> ngoài $-2,-4,-6,\dots$, điều đó chỉ xảy ra khi $s$ nằm trên đường thẳng $x=\tfrac12$.</li>
+            <li>Nếu đúng, sai số khi đếm số nguyên tố chỉ cỡ $\sqrt{x}$: số nguyên tố “ngẫu nhiên một cách hoàn hảo”.</li>
+        </ol>
+    </section>
+
+    <!-- ============ BÀI TẬP ============ -->
+    <section class="card p-6 space-y-4">
+        <h3 class="text-2xl font-bold text-slate-900">Vài câu hỏi để tự kiểm tra</h3>
+        <details class="bg-slate-50 rounded-lg p-3">
+            <summary>1. Tính $\pi(30)$ và so với $\dfrac{30}{\ln 30}$.</summary>
+            <p class="mt-2 text-sm">Các số nguyên tố $\le 30$: $2,3,5,7,11,13,17,19,23,29$, nên $\pi(30)=10$. Còn
+                $\dfrac{30}{\ln 30}\approx\dfrac{30}{3{,}401}\approx 8{,}8$. Kiểm tra lại trên Hình 1.</p>
+        </details>
+        <details class="bg-slate-50 rounded-lg p-3">
+            <summary>2. Mũi tên $\dfrac{1}{2^s}$ với $s = \tfrac12 + 10i$ dài bao nhiêu và quay góc bao nhiêu?</summary>
+            <p class="mt-2 text-sm">Độ dài $2^{-1/2} = \tfrac1{\sqrt2}\approx 0{,}707$. Góc quay $-10\ln 2\approx -6{,}93$
+                radian, tức là quay theo chiều kim đồng hồ hơn một vòng ($2\pi\approx 6{,}28$) thêm khoảng $0{,}65$ rad
+                $\approx 37^\circ$.</p>
+        </details>
+        <details class="bg-slate-50 rounded-lg p-3">
+            <summary>3. Vì sao nhân $\zeta(s)$ với $\big(1-\tfrac{1}{3^s}\big)$ lại xoá đúng các số chia hết cho 3?</summary>
+            <p class="mt-2 text-sm">Vì $\tfrac1{3^s}\cdot\tfrac1{m^s} = \tfrac{1}{(3m)^s}$. Nhân cả tổng với $\tfrac1{3^s}$
+                cho ra đúng các số hạng $\tfrac1{n^s}$ có $n$ là bội của 3, mỗi số đúng một lần. Trừ đi thì chúng biến
+                mất. Đây chính là sàng Eratosthenes viết dưới dạng đại số.</p>
+        </details>
+        <details class="bg-slate-50 rounded-lg p-3">
+            <summary>4. Nếu tìm được một nghiệm $\rho = 0{,}6 + 10^{30} i$, điều gì xảy ra?</summary>
+            <p class="mt-2 text-sm">Do đối xứng (mục 6), $0{,}4 + 10^{30}i$, $0{,}6 - 10^{30}i$, $0{,}4 - 10^{30}i$ cũng là
+                nghiệm. Giả thuyết Riemann sai, hàng nghìn định lý đang được viết dưới dạng “nếu giả thuyết Riemann
+                đúng thì…” mất chỗ dựa, và làn sóng của nghiệm này sẽ cao cỡ $x^{0{,}6}$ trong công thức tường minh.</p>
+        </details>
+    </section>
+
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+
+    /* ============================================================
+       Toán học: zeta qua thuật toán Borwein cho eta
+       ============================================================ */
+    const ZEROS = [14.134725,21.02204,25.010858,30.424876,32.935062,37.586178,40.918719,43.327073,48.005151,49.773832,52.970321,56.446248,59.347044,60.831779,65.112544,67.079811,69.546402,72.067158,75.704691,77.14484,79.337375,82.910381,84.735493,87.425275,88.809111,92.491899,94.651344,95.870634,98.831194,101.317851,103.725538,105.446623,107.168611,111.029536,111.874659,114.320221,116.22668,118.790783,121.370125,122.946829,124.256819,127.516684,129.578704,131.087689,133.497737,134.75651,138.116042,139.736209,141.123707,143.111846,146.000982,147.422765,150.05352,150.925258,153.024694,156.112909,157.597592,158.849988,161.188964,163.03071,165.537069,167.18444,169.094515,169.911976,173.411537,174.754192,176.441434,178.377408,179.916484,182.207078,184.874468,185.598784,187.228923,189.416159,192.026656,193.079727,195.265397,196.876482,198.01531,201.264752,202.493595,204.189672,205.394697,207.906259,209.57651,211.690863,213.347919,214.547045,216.169539,219.067596,220.714919,221.430706,224.007,224.983325,227.421444,229.337413,231.250189,231.987235,233.693404,236.52423,237.76982,239.555478,241.049158,242.823272,244.070898,247.13699,248.10199,249.57369,251.014948,253.069987,255.306256,256.380714,258.610439,259.874407,260.805085,263.573894,265.557852,266.614974,267.921915,269.970449,271.494056,273.459609,275.587493,276.45205,278.250744,279.229251,282.465115,283.211186,284.835964,286.667445,287.911921,289.579855,291.846291,293.558434,294.96537,295.573255,297.979277,299.840326];
+
+    function borweinWeights(N) {
+        const lf = [0];
+        for (let i = 1; i <= 3 * N; i++) lf[i] = lf[i - 1] + Math.log(i);
+        const lt = [];
+        for (let i = 0; i <= N; i++) lt[i] = Math.log(N) + lf[N + i - 1] + i * Math.log(4) - lf[N - i] - lf[2 * i];
+        const mx = lt[N], d = [];
+        let acc = 0;
+        for (let i = 0; i <= N; i++) { acc += Math.exp(lt[i] - mx); d[i] = acc; }
+        const dN = d[N], w = new Float64Array(N), lg = new Float64Array(N);
+        for (let k = 0; k < N; k++) { w[k] = (k % 2 ? -1 : 1) * (dN - d[k]) / dN; lg[k] = Math.log(k + 1); }
+        return { w, lg };
+    }
+    const BW_HI = borweinWeights(150);   // chính xác tới t ~ 120
+    const BW_LO = borweinWeights(64);    // cho bản đồ màu (t <= 45)
+
+    function etaC(sr, si, B) {
+        const w = B.w, lg = B.lg;
+        let re = 0, im = 0;
+        for (let k = 0; k < w.length; k++) {
+            const l = lg[k], m = Math.exp(-sr * l) * w[k], a = -si * l;
+            re += m * Math.cos(a); im += m * Math.sin(a);
+        }
+        return [re, im];
+    }
+    function zetaC(sr, si, B) {
+        B = B || BW_HI;
+        const e = etaC(sr, si, B);
+        const m = Math.exp((1 - sr) * Math.LN2), a = -si * Math.LN2;
+        const dr = 1 - m * Math.cos(a), di = -m * Math.sin(a), q = dr * dr + di * di;
+        return [(e[0] * dr + e[1] * di) / q, (e[1] * dr - e[0] * di) / q];
+    }
+    // log Gamma phức (dịch + Stirling)
+    function lgammaC(xr, xi) {
+        let sr = 0, si = 0;
+        while (xr < 10) { sr += 0.5 * Math.log(xr * xr + xi * xi); si += Math.atan2(xi, xr); xr += 1; }
+        const lr = 0.5 * Math.log(xr * xr + xi * xi), li = Math.atan2(xi, xr);
+        let re = (xr - 0.5) * lr - xi * li - xr + 0.5 * Math.log(2 * Math.PI);
+        let im = (xr - 0.5) * li + xi * lr - xi;
+        const q = xr * xr + xi * xi, ir = xr / q, ii = -xi / q;
+        const i2r = ir * ir - ii * ii, i2i = 2 * ir * ii;
+        const i3r = i2r * ir - i2i * ii, i3i = i2r * ii + i2i * ir;
+        const i5r = i3r * i2r - i3i * i2i, i5i = i3r * i2i + i3i * i2r;
+        re += ir / 12 - i3r / 360 + i5r / 1260; im += ii / 12 - i3i / 360 + i5i / 1260;
+        return [re - sr, im - si];
+    }
+    function thetaRS(t) { return lgammaC(0.25, t / 2)[1] - t / 2 * Math.log(Math.PI); }
+    // Riemann–Siegel cho t lớn (dùng khi t > 110)
+    function zRS(t) {
+        const th = thetaRS(t), a = Math.sqrt(t / (2 * Math.PI)), N = Math.floor(a);
+        let s = 0;
+        for (let n = 1; n <= N; n++) s += Math.cos(th - t * Math.log(n)) / Math.sqrt(n);
+        s *= 2;
+        const p = a - N, c0 = Math.cos(2 * Math.PI * (p * p - p - 1 / 16)) / Math.cos(2 * Math.PI * p);
+        return s + ((N - 1) % 2 ? -1 : 1) * Math.pow(2 * Math.PI / t, 0.25) * c0;
+    }
+    function hardyZ(t) {
+        if (t > 110) return zRS(t);
+        const th = thetaRS(t), z = zetaC(0.5, t);
+        return z[0] * Math.cos(th) - z[1] * Math.sin(th);
+    }
+    function lgammaR(x) { return lgammaC(x, 0)[0]; }
+    function zetaReal(x) {
+        if (x >= -1.5) return zetaC(x, 0)[0];
+        // phương trình hàm
+        const y = 1 - x;
+        const g = Math.exp(lgammaR(y));
+        return Math.pow(2, x) * Math.pow(Math.PI, x - 1) * Math.sin(Math.PI * x / 2) * g * zetaC(y, 0)[0];
+    }
+    function li(x) {
+        const L = Math.log(x);
+        let s = 0.5772156649015329 + Math.log(L), term = 1;
+        for (let k = 1; k < 200; k++) {
+            term *= L / k;
+            const add = term / k;
+            s += add;
+            if (add < 1e-17 * Math.abs(s)) break;
+        }
+        return s;
+    }
+
+    /* ---------------- sàng tới 10^6 ---------------- */
+    const MAXN = 1000000;
+    const comp = new Uint8Array(MAXN + 1);
+    const PI = new Int32Array(MAXN + 1);
+    comp[0] = comp[1] = 1;
+    for (let i = 2; i * i <= MAXN; i++) if (!comp[i]) for (let j = i * i; j <= MAXN; j += i) comp[j] = 1;
+    for (let i = 1; i <= MAXN; i++) PI[i] = PI[i - 1] + (comp[i] ? 0 : 1);
+    const primeArr = [];
+    for (let i = 2; i <= 2000; i++) if (!comp[i]) primeArr.push(i);
+    const piOf = x => PI[Math.max(0, Math.min(MAXN, Math.floor(x)))];
+
+    /* ============================================================
+       Tiện ích vẽ
+       ============================================================ */
+    function setup(cv) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = cv.clientWidth || 600;
+        const h = Math.round(w * (+cv.dataset.aspect || 0.6));
+        cv.style.height = h + 'px';
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h, dpr };
+    }
+    function view(w, h, x0, x1, y0, y1, pad) {
+        pad = pad || { l: 50, r: 14, t: 14, b: 32 };
+        const sx = (w - pad.l - pad.r) / (x1 - x0), sy = (h - pad.t - pad.b) / (y1 - y0);
+        return {
+            x0, x1, y0, y1, pad, w, h, sx, sy,
+            X: x => pad.l + (x - x0) * sx, Y: y => h - pad.b - (y - y0) * sy,
+            ix: px => x0 + (px - pad.l) / sx, iy: py => y0 + (h - pad.b - py) / sy
+        };
+    }
+    // khung toạ độ cùng tỉ lệ (cho mặt phẳng phức)
+    function eqView(w, h, bx0, bx1, by0, by1, pad) {
+        pad = pad || { l: 36, r: 14, t: 14, b: 28 };
+        const W = w - pad.l - pad.r, H = h - pad.t - pad.b;
+        const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
+        const s = Math.min(W / (bx1 - bx0), H / (by1 - by0));
+        const hw = W / s / 2, hh = H / s / 2;
+        return view(w, h, cx - hw, cx + hw, cy - hh, cy + hh, pad);
+    }
+    function niceStep(range, n) {
+        const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+        return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+    }
+    function fmtTick(v, step) {
+        if (Math.abs(v) < step * 1e-6) return '0';
+        if (Math.abs(v) >= 1e5) {
+            const e = Math.floor(Math.log10(Math.abs(v))), m = v / Math.pow(10, e);
+            return (Math.abs(m - Math.round(m)) < 1e-9 ? Math.round(m) : m.toFixed(1)) + '·10^' + e;
+        }
+        const d = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+        return v.toFixed(d).replace('.', ',');
+    }
+    function axes(ctx, v, o) {
+        o = o || {};
+        const xs = o.xStep || niceStep(v.x1 - v.x0, o.nx || 8), ys = o.yStep || niceStep(v.y1 - v.y0, o.ny || 6);
+        ctx.save();
+        ctx.lineWidth = 1; ctx.strokeStyle = '#f1f5f9';
+        ctx.beginPath();
+        for (let x = Math.ceil(v.x0 / xs) * xs; x <= v.x1 + 1e-9; x += xs) { ctx.moveTo(v.X(x), v.pad.t); ctx.lineTo(v.X(x), v.h - v.pad.b); }
+        for (let y = Math.ceil(v.y0 / ys) * ys; y <= v.y1 + 1e-9; y += ys) { ctx.moveTo(v.pad.l, v.Y(y)); ctx.lineTo(v.w - v.pad.r, v.Y(y)); }
+        ctx.stroke();
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        const ay = (v.y0 <= 0 && v.y1 >= 0) ? v.Y(0) : v.h - v.pad.b;
+        const ax = (v.x0 <= 0 && v.x1 >= 0) ? v.X(0) : v.pad.l;
+        ctx.moveTo(v.pad.l, ay); ctx.lineTo(v.w - v.pad.r, ay);
+        ctx.moveTo(ax, v.pad.t); ctx.lineTo(ax, v.h - v.pad.b);
+        ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (let x = Math.ceil(v.x0 / xs) * xs; x <= v.x1 + 1e-9; x += xs) {
+            if (o.skipZeroX && Math.abs(x) < xs * 1e-6) continue;
+            ctx.fillText(fmtTick(x, xs), v.X(x), Math.min(ay + 4, v.h - v.pad.b + 4));
+        }
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        for (let y = Math.ceil(v.y0 / ys) * ys; y <= v.y1 + 1e-9; y += ys) {
+            if (Math.abs(y) < ys * 1e-6 && ax > v.pad.l + 1) continue;
+            ctx.fillText(fmtTick(y, ys), Math.max(ax - 4, v.pad.l - 4), v.Y(y));
+        }
+        ctx.fillStyle = '#334155'; ctx.font = 'italic 13px system-ui, sans-serif';
+        if (o.xl) { ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(o.xl, v.w - v.pad.r - 2, ay - 4); }
+        if (o.yl) { ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(o.yl, ax + 6, v.pad.t + 2); }
+        ctx.restore();
+    }
+    function polyline(ctx, v, pts, color, width, dash) {
+        ctx.save();
+        ctx.strokeStyle = color; ctx.lineWidth = width || 2; ctx.lineJoin = 'round';
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        let pen = false;
+        for (const p of pts) {
+            if (p === null || !isFinite(p[1])) { pen = false; continue; }
+            const X = v.X(p[0]), Y = v.Y(p[1]);
+            if (!pen) { ctx.moveTo(X, Y); pen = true; } else ctx.lineTo(X, Y);
+        }
+        ctx.stroke(); ctx.restore();
+    }
+    function clipTo(ctx, v) {
+        ctx.save(); ctx.beginPath();
+        ctx.rect(v.pad.l, v.pad.t, v.w - v.pad.l - v.pad.r, v.h - v.pad.t - v.pad.b); ctx.clip();
+    }
+    function arrow(ctx, x1, y1, x2, y2, color, width, head) {
+        const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+        ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        const hs = Math.min(head || 9, L * 0.45);
+        if (hs > 2) {
+            const ux = dx / L, uy = dy / L;
+            ctx.beginPath(); ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - ux * hs - uy * hs * 0.5, y2 - uy * hs + ux * hs * 0.5);
+            ctx.lineTo(x2 - ux * hs + uy * hs * 0.5, y2 - uy * hs - ux * hs * 0.5);
+            ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+    }
+    const nf = (x, d) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(d === undefined ? 4 : d).replace('.', ',');
+    const cfmt = (z, d) => nf(z[0], d) + (z[1] < 0 ? ' − ' : ' + ') + Math.abs(z[1]).toFixed(d === undefined ? 4 : d).replace('.', ',') + ' i';
+    const intfmt = n => Math.round(n).toLocaleString('vi-VN');
+    function tex(el, s) {
+        if (!window.katex) { el.textContent = s; return; }
+        try { katex.render(s, el, { displayMode: true, throwOnError: false }); } catch (e) { el.textContent = s; }
+    }
+
+    /* ============================================================
+       Hình 1: pi(x)
+       ============================================================ */
+    const piS = document.getElementById('pi-s');
+    function piX() { return Math.round(30 * Math.pow(MAXN / 30, piS.value / 1000)); }
+    function drawPi() {
+        const cv = document.getElementById('cv-pi'), { ctx, w, h } = setup(cv);
+        const X = piX();
+        document.getElementById('pi-x').textContent = intfmt(X);
+        const ymax = Math.max(piOf(X), li(X)) * 1.08;
+        const v = view(w, h, 0, X, 0, ymax);
+        axes(ctx, v, { xl: 'x', yl: 'y' });
+        clipTo(ctx, v);
+        // pi(x)
+        const pts = [];
+        if (X <= 3000) {
+            let c = 0; pts.push([0, 0]);
+            for (const p of primeArr) { if (p > X) break; pts.push([p, c]); c++; pts.push([p, c]); }
+            pts.push([X, c]);
+        } else {
+            const M = 1400;
+            for (let i = 0; i <= M; i++) { const x = X * i / M; pts.push([x, piOf(x)]); }
+        }
+        // x/ln x và li(x)
+        const a = [], b = [];
+        const M = 500;
+        for (let i = 0; i <= M; i++) {
+            const x = 2 + (X - 2) * i / M;
+            if (x >= 2.72) a.push([x, x / Math.log(x)]);
+            b.push([x, li(x)]);
+        }
+        polyline(ctx, v, b, '#10b981', 2.5);
+        polyline(ctx, v, a, '#f59e0b', 2, [6, 4]);
+        polyline(ctx, v, pts, '#4f46e5', 2.2);
+        if (X <= 200) {
+            ctx.fillStyle = '#4f46e5'; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+            for (const p of primeArr) {
+                if (p > X) break;
+                ctx.beginPath(); ctx.arc(v.X(p), v.Y(0), 3, 0, 7); ctx.fill();
+                if (X <= 60) ctx.fillText(p, v.X(p), v.Y(0) - 10);
+            }
+        }
+        ctx.restore();
+        const pX = piOf(X);
+        document.getElementById('pi-read').innerHTML =
+            'π(' + intfmt(X) + ') = <b>' + intfmt(pX) + '</b> &nbsp;|&nbsp; x/ln x ≈ ' + intfmt(X / Math.log(X)) +
+            ' (lệch ' + nf(100 * (X / Math.log(X) - pX) / pX, 1) + '%) &nbsp;|&nbsp; li(x) ≈ ' + intfmt(li(X)) +
+            ' (lệch ' + nf(100 * (li(X) - pX) / pX, 2) + '%)';
+    }
+    piS.addEventListener('input', drawPi);
+
+    /* ============================================================
+       Hình 2a: hình vuông
+       ============================================================ */
+    function drawSquares() {
+        const cv = document.getElementById('cv-sq'), { ctx, w, h } = setup(cv);
+        const K = 40;
+        let total = 0; for (let n = 1; n <= K; n++) total += 1 / n;
+        const pad = 16, gap = 30;
+        const rectW = 1, rectH = Math.PI * Math.PI / 6;
+        const sc = Math.min((w - 2 * pad - gap) / (total + rectH), (h - 2 * pad - 18) / 1);
+        const base = h - pad - 14;
+        let x = pad;
+        for (let n = 1; n <= K; n++) {
+            const s = sc / n;
+            ctx.fillStyle = 'hsl(' + (235 + n * 3) + ',70%,' + (62 + Math.min(n, 30)) + '%)';
+            ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 1;
+            ctx.fillRect(x, base - s, s, s); ctx.strokeRect(x, base - s, s, s);
+            if (n <= 6) {
+                ctx.fillStyle = '#1e293b'; ctx.font = (n < 4 ? 13 : 10) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(n === 1 ? '1' : '1/' + n + '²', x + s / 2, base - s / 2);
+            }
+            x += s;
+        }
+        ctx.fillStyle = '#334155'; ctx.font = '12px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText((w >= 640 ? 'đáy: ' : '') + '1 + 1/2 + … + 1/' + K + ' ≈ ' + nf(total, 2) + ' (→ ∞)', pad, base + 2);
+        // hình chữ nhật so sánh 1 x pi^2/6 (nằm ngang: rộng pi^2/6, cao 1)
+        const rx = x + gap;
+        ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#64748b';
+        ctx.fillRect(rx, base - sc, rectH * sc, sc); ctx.strokeRect(rx, base - sc, rectH * sc, sc);
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = (w >= 640 ? 12 : 10) + 'px system-ui';
+        ctx.fillText((w >= 640 ? 'diện tích ' : '') + 'π²/6 ≈ 1,645', rx + rectH * sc / 2, base - sc / 2);
+        ctx.textBaseline = 'top';
+        if (w >= 640) ctx.fillText('tổng diện tích các ô vuông < diện tích này', rx + rectH * sc / 2, base + 2);
+    }
+
+    /* ============================================================
+       Hình 2b: chuỗi 1/n^s
+       ============================================================ */
+    const serS = document.getElementById('ser-s');
+    function drawSeries() {
+        const s = serS.value / 100;
+        document.getElementById('ser-sv').textContent = s.toFixed(2).replace('.', ',');
+        const cv = document.getElementById('cv-ser'), { ctx, w, h } = setup(cv);
+        const N = 40;
+        const S = [0];
+        for (let n = 1; n <= N; n++) S[n] = S[n - 1] + Math.pow(n, -s);
+        const zs = s > 1 ? zetaC(s, 0)[0] : null;
+        const ymax = Math.max(S[N], zs || 0) * 1.12;
+        const v = view(w, h, 0, N + 1, 0, ymax);
+        axes(ctx, v, { xl: 'N', yl: 'y', xStep: 5 });
+        clipTo(ctx, v);
+        const bw = v.sx * 0.7;
+        ctx.fillStyle = '#c7d2fe';
+        for (let n = 1; n <= N; n++) { const t = Math.pow(n, -s); ctx.fillRect(v.X(n) - bw / 2, v.Y(t), bw, v.Y(0) - v.Y(t)); }
+        if (zs) polyline(ctx, v, [[0, zs], [N + 1, zs]], '#10b981', 2, [7, 5]);
+        const pts = []; for (let n = 1; n <= N; n++) pts.push([n, S[n]]);
+        polyline(ctx, v, pts, '#e11d48', 2.5);
+        ctx.fillStyle = '#e11d48';
+        for (const p of pts) { ctx.beginPath(); ctx.arc(v.X(p[0]), v.Y(p[1]), 2.6, 0, 7); ctx.fill(); }
+        ctx.restore();
+        let s100 = 0, s1e4 = 0, s1e6 = 0;
+        for (let n = 1; n <= 1000000; n++) { s1e6 += Math.pow(n, -s); if (n === 100) s100 = s1e6; if (n === 10000) s1e4 = s1e6; }
+        document.getElementById('ser-read').innerHTML =
+            'S₁₀₀ = ' + nf(s100, 4) + ' &nbsp;|&nbsp; S₁₀ ₀₀₀ = ' + nf(s1e4, 4) + ' &nbsp;|&nbsp; S₁ ₀₀₀ ₀₀₀ = ' + nf(s1e6, 4) +
+            ' &nbsp;→&nbsp; ' + (zs ? '<b class="text-emerald-700">hội tụ về ζ(' + nf(s, 2) + ') = ' + nf(zs, 4) + '</b>' +
+                (Math.abs(s - 2) < 0.005 ? ' = π²/6' : '') : '<b class="text-rose-700">không hội tụ (lớn mãi khi N tăng)</b>');
+    }
+    serS.addEventListener('input', drawSeries);
+
+    /* ============================================================
+       Hình 3: sàng Euler
+       ============================================================ */
+    const SV_PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
+    const COLORS = ['#fca5a5', '#fdba74', '#fde047', '#86efac', '#67e8f9', '#a5b4fc', '#f0abfc'];
+    let svStep = 0;
+    const sieveEl = document.getElementById('sieve');
+    for (let n = 1; n <= 100; n++) { const d = document.createElement('div'); d.textContent = n; sieveEl.appendChild(d); }
+    function renderSieve() {
+        const used = SV_PRIMES.slice(0, svStep);
+        const cells = sieveEl.children, left = [];
+        for (let n = 1; n <= 100; n++) {
+            const c = cells[n - 1];
+            const killer = used.find(p => n % p === 0);
+            c.className = n === 1 && svStep >= SV_PRIMES.length ? 'one' : (killer ? 'gone' : '');
+            c.style.boxShadow = killer ? 'inset 0 -3px 0 ' + COLORS[used.indexOf(killer) % COLORS.length] : '';
+            if (!killer) left.push(n);
+        }
+        const fac = used.slice(0, 4).map(p => '\\left(1-\\tfrac{1}{' + p + '^s}\\right)').join('') + (used.length > 4 ? '\\cdots' : '');
+        const rhs = left.slice(0, 5).map(n => n === 1 ? '1' : '\\tfrac{1}{' + n + '^s}').join('+') + (left.length > 5 ? '+\\cdots' : '');
+        tex(document.getElementById('sv-formula'), fac + '\\,\\zeta(s) = ' + rhs);
+        const txt = document.getElementById('sv-text');
+        if (svStep === 0) txt.textContent = 'Ban đầu: ζ(s) chứa mọi số từ 1 trở đi (ở đây chỉ hiện tới 100).';
+        else if (svStep >= SV_PRIMES.length) txt.textContent = 'Đã sàng qua mọi số nguyên tố ≤ 100: chỉ còn lại số 1. Với vô hạn số nguyên tố, vế phải đúng bằng 1.';
+        else txt.textContent = 'Vừa xoá các bội của ' + SV_PRIMES[svStep - 1] + '. Còn lại ' + left.length + ' ô; số nhỏ nhất còn lại sau 1 là ' + (left[1] || '—') + ', và nó là số nguyên tố tiếp theo!';
+    }
+    document.getElementById('sv-next').onclick = () => { if (svStep < SV_PRIMES.length) svStep++; renderSieve(); };
+    document.getElementById('sv-all').onclick = () => { svStep = SV_PRIMES.length; renderSieve(); };
+    document.getElementById('sv-reset').onclick = () => { svStep = 0; renderSieve(); };
+
+    /* ============================================================
+       Hình 5: mũi tên đan dấu
+       ============================================================ */
+    const arS = document.getElementById('ar-s'), arT = document.getElementById('ar-t');
+    function drawArrows() {
+        const sg = arS.value / 100, t = arT.value / 1000;
+        document.getElementById('ar-sv').textContent = sg.toFixed(2).replace('.', ',');
+        document.getElementById('ar-tv').textContent = t.toFixed(3).replace('.', ',');
+        const cv = document.getElementById('cv-arrow'), { ctx, w, h } = setup(cv);
+        const M = 4000;
+        const P = [[0, 0]];
+        let x = 0, y = 0;
+        for (let n = 1; n <= M; n++) {
+            const L = Math.log(n), r = Math.exp(-sg * L) * (n % 2 ? 1 : -1), a = -t * L;
+            x += r * Math.cos(a); y += r * Math.sin(a); P.push([x, y]);
+        }
+        const eta = etaC(sg, t, BW_HI), zeta = zetaC(sg, t);
+        let bx0 = Math.min(0, eta[0]), bx1 = Math.max(0, eta[0]), by0 = Math.min(0, eta[1]), by1 = Math.max(0, eta[1]);
+        for (let i = 0; i <= 400; i++) { bx0 = Math.min(bx0, P[i][0]); bx1 = Math.max(bx1, P[i][0]); by0 = Math.min(by0, P[i][1]); by1 = Math.max(by1, P[i][1]); }
+        const mx = (bx1 - bx0) * 0.08 + 0.05, my = (by1 - by0) * 0.08 + 0.05;
+        const v = eqView(w, h, bx0 - mx, bx1 + mx, by0 - my, by1 + my);
+        axes(ctx, v, { xl: 'Re', yl: 'Im' });
+        clipTo(ctx, v);
+        polyline(ctx, v, P.slice(29), '#94a3b8', 1);
+        for (let n = 1; n <= 29; n++) {
+            arrow(ctx, v.X(P[n - 1][0]), v.Y(P[n - 1][1]), v.X(P[n][0]), v.Y(P[n][1]),
+                'hsl(' + (250 - n * 8) + ',75%,' + (45 + n) + '%)', n < 4 ? 2.6 : 1.8, n < 4 ? 11 : 8);
+        }
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'left';
+        for (let n = 1; n <= 3; n++) {
+            const mxp = (P[n - 1][0] + P[n][0]) / 2, myp = (P[n - 1][1] + P[n][1]) / 2;
+            ctx.fillText(n === 1 ? '1' : (n % 2 ? '+' : '−') + '1/' + n + '^s', v.X(mxp) + 5, v.Y(myp) - 6);
+        }
+        // gốc O
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(v.X(0), v.Y(0), 7, 0, 7); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px system-ui'; ctx.fillText('O', v.X(0) - 18, v.Y(0) + 16);
+        // điểm cuối
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath(); ctx.arc(v.X(eta[0]), v.Y(eta[1]), 5.5, 0, 7); ctx.fill();
+        ctx.font = 'bold 12px system-ui'; ctx.fillText('η(s)', v.X(eta[0]) + 8, v.Y(eta[1]) - 8);
+        ctx.restore();
+        const d = Math.hypot(eta[0], eta[1]);
+        document.getElementById('ar-read').innerHTML =
+            's = ' + nf(sg, 2) + ' + ' + t.toFixed(3).replace('.', ',') + ' i &nbsp;|&nbsp; điểm cuối η(s) = ' + cfmt(eta) +
+            ' &nbsp;|&nbsp; khoảng cách tới O: <b>' + (d < 5e-4 ? '<span class="text-emerald-700">' + d.toExponential(1).replace('.', ',') + ' ≈ 0 → NGHIỆM!</span>' : nf(d, 4)) +
+            '</b><br>ζ(s) = η(s)/(1 − 2^(1−s)) = ' + cfmt(zeta);
+    }
+    arS.addEventListener('input', drawArrows); arT.addEventListener('input', drawArrows);
+    document.querySelectorAll('[data-zero]').forEach(b => b.addEventListener('click', () => {
+        arS.value = 50; arT.value = Math.round(ZEROS[+b.dataset.zero] * 1000); drawArrows();
+    }));
+    document.getElementById('ar-off').onclick = () => { arS.value = 60; drawArrows(); };
+
+    /* ============================================================
+       Hình 6: zeta thực
+       ============================================================ */
+    let reZoom = false;
+    function drawReal() {
+        const cv = document.getElementById('cv-real'), { ctx, w, h } = setup(cv);
+        const x0 = reZoom ? -13.5 : -9, x1 = reZoom ? 0.6 : 5;
+        const y0 = reZoom ? -0.09 : -2.5, y1 = reZoom ? 0.09 : 4;
+        const v = view(w, h, x0, x1, y0, y1);
+        axes(ctx, v, { xl: 'x', yl: 'y = ζ(x)', xStep: 1 });
+        clipTo(ctx, v);
+        if (!reZoom) polyline(ctx, v, [[1, y0], [1, y1]], '#cbd5e1', 1, [4, 4]);
+        const pts = [], M = 1400;
+        for (let i = 0; i <= M; i++) {
+            const x = x0 + (x1 - x0) * i / M;
+            if (Math.abs(x - 1) < 0.004) { pts.push(null); continue; }
+            const y = zetaReal(x);
+            pts.push(Math.abs(y) > 50 ? null : [x, y]);
+        }
+        polyline(ctx, v, pts, '#4f46e5', 2.5);
+        ctx.fillStyle = '#2563eb';
+        for (let k = 2; -k >= x0; k += 2) { ctx.beginPath(); ctx.arc(v.X(-k), v.Y(0), 5, 0, 7); ctx.fill(); }
+        ctx.font = '12px system-ui'; ctx.fillStyle = '#0f172a';
+        const mark = (x, y, lab, dx) => {
+            if (x < x0 || x > x1 || y < y0 || y > y1) return;
+            ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(v.X(x), v.Y(y), 4, 0, 7); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left'; ctx.fillText(lab, v.X(x) + (dx || 8), v.Y(y) + 4);
+        };
+        if (!reZoom) {
+            mark(0, -0.5, 'ζ(0) = −1/2');
+            mark(-1, -1 / 12, 'ζ(−1) = −1/12', -90);
+            mark(2, Math.PI * Math.PI / 6, 'ζ(2) = π²/6');
+            ctx.fillStyle = '#64748b'; ctx.fillText('cực điểm x = 1', v.X(1) + 6, v.Y(y1) + 16);
+        } else {
+            mark(-1, -1 / 12, 'ζ(−1) = −1/12');
+            mark(-3, 1 / 120, 'ζ(−3) = 1/120');
+            mark(-13, -1 / 12, 'ζ(−13) = −1/12');
+        }
+        ctx.restore();
+    }
+    document.getElementById('re-zoom').onclick = function () {
+        reZoom = !reZoom; this.textContent = reZoom ? 'Thu nhỏ lại' : 'Phóng to trục tung ×40'; drawReal();
+    };
+
+    /* ============================================================
+       Hình 7: bản đồ màu
+       ============================================================ */
+    const DOM = { s0: -1, s1: 2, t0: 0, t1: 42, job: 0, v: null, img: null };
+    function hsl2rgb(hh, s, l) {
+        const a = s * Math.min(l, 1 - l);
+        const f = n => { const k = (n + hh / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+        return [f(0) * 255, f(8) * 255, f(4) * 255];
+    }
+    function drawDomain() {
+        const cv = document.getElementById('cv-dom'), { ctx, w, h, dpr } = setup(cv);
+        const v = view(w, h, DOM.s0, DOM.s1, DOM.t0, DOM.t1, { l: 40, r: 10, t: 10, b: 28 });
+        DOM.v = v;
+        const pw = Math.round((w - v.pad.l - v.pad.r) * Math.min(dpr, 1.5) / 1.5);
+        const ph = Math.round((h - v.pad.t - v.pad.b) * Math.min(dpr, 1.5) / 1.5);
+        const off = document.createElement('canvas'); off.width = pw; off.height = ph;
+        const octx = off.getContext('2d'), img = octx.createImageData(pw, ph);
+        const job = ++DOM.job;
+        let row = 0;
+        function overlay() {
+            ctx.clearRect(0, 0, w, h);
+            ctx.imageSmoothingEnabled = true;
+            ctx.drawImage(off, v.pad.l, v.pad.t, w - v.pad.l - v.pad.r, h - v.pad.t - v.pad.b);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(v.X(0), v.Y(DOM.t0)); ctx.lineTo(v.X(0), v.Y(DOM.t1));
+            ctx.moveTo(v.X(1), v.Y(DOM.t0)); ctx.lineTo(v.X(1), v.Y(DOM.t1)); ctx.stroke();
+            ctx.setLineDash([]); ctx.strokeStyle = 'rgba(225,29,72,0.9)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(v.X(0.5), v.Y(DOM.t0)); ctx.lineTo(v.X(0.5), v.Y(DOM.t1)); ctx.stroke();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+            for (const g of ZEROS) { if (g > DOM.t1) break; ctx.beginPath(); ctx.arc(v.X(0.5), v.Y(g), 6, 0, 7); ctx.stroke(); }
+            ctx.restore();
+            // trục
+            ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+            for (let s = -1; s <= 2; s += 0.5) ctx.fillText(fmtTick(s, 0.5), v.X(s), h - v.pad.b + 4);
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+            for (let t = 0; t <= DOM.t1; t += 5) ctx.fillText(t, v.pad.l - 4, v.Y(t));
+            ctx.fillStyle = '#334155'; ctx.font = 'italic 12px system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+            ctx.fillText('σ = Re s', w - v.pad.r, h - 2);
+            ctx.save(); ctx.translate(11, v.pad.t + 30); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'right'; ctx.fillText('t = Im s', 0, 0); ctx.restore();
+        }
+        function chunk() {
+            if (job !== DOM.job) return;
+            const end = Math.min(ph, row + 24);
+            for (; row < end; row++) {
+                const t = DOM.t1 - (row + 0.5) / ph * (DOM.t1 - DOM.t0);
+                for (let c = 0; c < pw; c++) {
+                    const s = DOM.s0 + (c + 0.5) / pw * (DOM.s1 - DOM.s0);
+                    const z = zetaC(s, t, BW_LO);
+                    const r = Math.hypot(z[0], z[1]);
+                    let hue = Math.atan2(z[1], z[0]) * 180 / Math.PI; if (hue < 0) hue += 360;
+                    const lr = Math.log2(r);
+                    const band = isFinite(lr) ? lr - Math.floor(lr) : 0;
+                    let L = 1 - 1 / (1 + Math.pow(r, 0.55));
+                    L = 0.08 + 0.84 * L;
+                    L *= 0.86 + 0.14 * band;
+                    const rgb = isFinite(r) ? hsl2rgb(hue, 0.85, Math.min(0.97, L)) : [255, 255, 255];
+                    const k = (row * pw + c) * 4;
+                    img.data[k] = rgb[0]; img.data[k + 1] = rgb[1]; img.data[k + 2] = rgb[2]; img.data[k + 3] = 255;
+                }
+            }
+            octx.putImageData(img, 0, 0);
+            overlay();
+            if (row < ph) setTimeout(chunk, 0);
+        }
+        chunk();
+    }
+    (function () {
+        const cv = document.getElementById('cv-dom');
+        function hover(ev) {
+            const v = DOM.v; if (!v) return;
+            const rect = cv.getBoundingClientRect();
+            const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+            const py = (ev.touches ? ev.touches[0].clientY : ev.clientY) - rect.top;
+            const s = v.ix(px), t = v.iy(py);
+            if (s < DOM.s0 || s > DOM.s1 || t < DOM.t0 || t > DOM.t1) return;
+            const z = zetaC(s, t);
+            const r = Math.hypot(z[0], z[1]);
+            document.getElementById('dom-read').innerHTML =
+                's = ' + nf(s, 3) + ' + ' + t.toFixed(3).replace('.', ',') + ' i<br>ζ(s) = ' + cfmt(z, 3) +
+                '<br>|ζ(s)| = ' + (r < 0.05 ? '<b class="text-emerald-700">' + nf(r, 4) + ' (rất gần 0)</b>' : nf(r, 3));
+        }
+        cv.addEventListener('mousemove', hover);
+        cv.addEventListener('touchstart', hover, { passive: true });
+        cv.addEventListener('touchmove', hover, { passive: true });
+    })();
+
+    /* ============================================================
+       Hình 8: đường cong zeta(sigma + it)
+       ============================================================ */
+    const cuS = document.getElementById('cu-s'), cuT = document.getElementById('cu-t');
+    const CU = { sigma: null, pts: null, dt: 0.01, tmax: 50 };
+    function cuCompute(sg) {
+        if (CU.sigma === sg) return;
+        CU.sigma = sg; CU.pts = [];
+        for (let t = 0; t <= CU.tmax + 1e-9; t += CU.dt) CU.pts.push(zetaC(sg, t));
+        let bx0 = 0, bx1 = 0, by0 = 0, by1 = 0;
+        for (const p of CU.pts) { bx0 = Math.min(bx0, p[0]); bx1 = Math.max(bx1, p[0]); by0 = Math.min(by0, p[1]); by1 = Math.max(by1, p[1]); }
+        CU.box = [Math.max(bx0, -4), Math.min(bx1, 6), Math.max(by0, -4), Math.min(by1, 4)];
+    }
+    function drawCurve() {
+        const sg = cuS.value / 100, T = cuT.value / 100;
+        document.getElementById('cu-sv').textContent = sg.toFixed(2).replace('.', ',');
+        document.getElementById('cu-tv').textContent = T.toFixed(2).replace('.', ',');
+        cuCompute(sg);
+        const cv = document.getElementById('cv-curve'), { ctx, w, h } = setup(cv);
+        const b = CU.box, m = 0.25;
+        const v = eqView(w, h, b[0] - m, b[1] + m, b[2] - m, b[3] + m);
+        axes(ctx, v, { xl: 'Re ζ', yl: 'Im ζ' });
+        clipTo(ctx, v);
+        const n = Math.min(CU.pts.length - 1, Math.round(T / CU.dt));
+        // vẽ từng đoạn màu theo t
+        ctx.lineWidth = 2; ctx.lineJoin = 'round';
+        const seg = 25;
+        for (let i = 0; i < n; i += seg) {
+            ctx.strokeStyle = 'hsl(' + (250 - 220 * (i * CU.dt) / CU.tmax) + ',75%,50%)';
+            ctx.beginPath();
+            ctx.moveTo(v.X(CU.pts[i][0]), v.Y(CU.pts[i][1]));
+            for (let j = i + 1; j <= Math.min(n, i + seg); j++) ctx.lineTo(v.X(CU.pts[j][0]), v.Y(CU.pts[j][1]));
+            ctx.stroke();
+        }
+        // tìm điểm gần O nhất (t >= 5)
+        let best = Infinity, bestT = 0;
+        for (let i = Math.round(5 / CU.dt); i <= n; i++) { const d = Math.hypot(CU.pts[i][0], CU.pts[i][1]); if (d < best) { best = d; bestT = i * CU.dt; } }
+        // nghiệm
+        const hits = Math.abs(sg - 0.5) < 1e-9 ? ZEROS.filter(g => g <= T) : [];
+        ctx.fillStyle = '#e11d48';
+        if (hits.length) { ctx.beginPath(); ctx.arc(v.X(0), v.Y(0), 6, 0, 7); ctx.fill(); }
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(v.X(0), v.Y(0), 9, 0, 7); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px system-ui'; ctx.fillText('O', v.X(0) - 20, v.Y(0) + 18);
+        // vị trí hiện tại
+        if (n > 0) {
+            const p = CU.pts[n];
+            arrow(ctx, v.X(0), v.Y(0), v.X(p[0]), v.Y(p[1]), 'rgba(15,23,42,0.75)', 2.2, 11);
+            ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(v.X(p[0]), v.Y(p[1]), 5.5, 0, 7); ctx.fill();
+        }
+        ctx.restore();
+        const p = CU.pts[n];
+        document.getElementById('cu-read').innerHTML =
+            'ζ(' + nf(sg, 2) + ' + ' + T.toFixed(2).replace('.', ',') + 'i) = ' + cfmt(p, 3) +
+            ' &nbsp;|&nbsp; đã đi qua O: <b>' + (Math.abs(sg - 0.5) < 1e-9 ? hits.length + ' lần</b> (t = ' + (hits.map(g => g.toFixed(2).replace('.', ',')).join('; ') || '—') + ')'
+                : '0 lần</b>') +
+            (T > 5 ? '<br>khoảng cách nhỏ nhất tới O (t ≥ 5): ' + (best < 0.02 ? '≈ 0' : nf(best, 3)) + ' tại t ≈ ' + nf(bestT, 2) : '');
+    }
+    cuS.addEventListener('input', drawCurve); cuT.addEventListener('input', drawCurve);
+    let cuAnim = null;
+    document.getElementById('cu-play').onclick = function () {
+        if (cuAnim) { cancelAnimationFrame(cuAnim); cuAnim = null; this.textContent = '▶ Chạy'; return; }
+        if (+cuT.value >= +cuT.max) cuT.value = 0;
+        this.textContent = '❚❚ Dừng';
+        const btn = this;
+        (function step() {
+            cuT.value = Math.min(+cuT.max, +cuT.value + 6);
+            drawCurve();
+            if (+cuT.value < +cuT.max) cuAnim = requestAnimationFrame(step);
+            else { cuAnim = null; btn.textContent = '▶ Chạy'; }
+        })();
+    };
+    document.getElementById('cu-half').onclick = () => { cuS.value = 50; drawCurve(); };
+
+    /* ============================================================
+       Hình 9: Z(t)
+       ============================================================ */
+    const zT = document.getElementById('z-t');
+    const Zcache = new Map();
+    function Zat(t) { const k = Math.round(t * 200); if (!Zcache.has(k)) Zcache.set(k, hardyZ(k / 200)); return Zcache.get(k); }
+    function drawZ() {
+        const T = +zT.value;
+        document.getElementById('z-tv').textContent = T;
+        const cv = document.getElementById('cv-z'), { ctx, w, h } = setup(cv);
+        const M = Math.min(2400, Math.max(600, T * 12));
+        const pts = [];
+        let ym = 1;
+        for (let i = 0; i <= M; i++) { const t = T * i / M; const y = Zat(t); pts.push([t, y]); ym = Math.max(ym, Math.abs(y)); }
+        ym = Math.min(ym, 12) * 1.08;
+        const v = view(w, h, 0, T, -ym, ym);
+        axes(ctx, v, { xl: 't', yl: 'Z(t)' });
+        clipTo(ctx, v);
+        // tô dương / âm
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(v.X(0), v.Y(0));
+        for (const p of pts) ctx.lineTo(v.X(p[0]), v.Y(p[1]));
+        ctx.lineTo(v.X(T), v.Y(0)); ctx.closePath();
+        ctx.fillStyle = 'rgba(99,102,241,0.12)'; ctx.fill();
+        ctx.restore();
+        polyline(ctx, v, pts, '#4f46e5', T > 150 ? 1.2 : 1.8);
+        const zs = ZEROS.filter(g => g <= T);
+        ctx.fillStyle = '#e11d48';
+        for (const g of zs) { ctx.beginPath(); ctx.arc(v.X(g), v.Y(0), T > 150 ? 2.5 : 4, 0, 7); ctx.fill(); }
+        if (T <= 70) {
+            ctx.font = '10px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#be123c';
+            zs.forEach((g, i) => ctx.fillText(g.toFixed(2).replace('.', ','), v.X(g), v.Y(0) + (i % 2 ? 16 : -10)));
+        }
+        ctx.restore();
+        const u = T / (2 * Math.PI), NT = u * Math.log(u) - u + 7 / 8;
+        document.getElementById('z-read').innerHTML =
+            'Số giao điểm với trục Ox trong (0; ' + T + ']: <b>' + zs.length + '</b> &nbsp;|&nbsp; ước lượng của Riemann N(' + T + ') ≈ ' + nf(NT, 1) +
+            ' &nbsp;|&nbsp; nghiệm đầu tiên: ½ + 14,134725 i';
+    }
+    zT.addEventListener('input', drawZ);
+
+    /* ============================================================
+       Hình 10: công thức tường minh psi(x)
+       ============================================================ */
+    const psiK = document.getElementById('psi-k');
+    const PSI_X = 50;
+    const lam = new Float64Array(PSI_X + 1);
+    for (let n = 2; n <= PSI_X; n++) {
+        let m = n, p = 0;
+        for (let q = 2; q <= m; q++) if (m % q === 0) { p = q; break; }
+        while (m % p === 0) m /= p;
+        if (m === 1) lam[n] = Math.log(p);
+    }
+    function drawPsi() {
+        const K = +psiK.value;
+        document.getElementById('psi-kv').textContent = K;
+        const cv = document.getElementById('cv-psi'), { ctx, w, h } = setup(cv);
+        const v = view(w, h, 0, PSI_X, -2, PSI_X * 1.05);
+        axes(ctx, v, { xl: 'x', yl: 'y', xStep: 5 });
+        clipTo(ctx, v);
+        // cầu thang
+        const st = [[0, 0]]; let acc = 0;
+        for (let n = 2; n <= PSI_X; n++) if (lam[n]) { st.push([n, acc]); acc += lam[n]; st.push([n, acc]); }
+        st.push([PSI_X, acc]);
+        polyline(ctx, v, [[0, 0], [PSI_X, PSI_X]], '#10b981', 1.8, [7, 5]);
+        polyline(ctx, v, st, '#94a3b8', 3);
+        // xấp xỉ
+        const pts = [], M = 1600;
+        for (let i = 0; i <= M; i++) {
+            const x = 1.3 + (PSI_X - 1.3) * i / M, L = Math.log(x), r = Math.sqrt(x);
+            let s = x - Math.log(2 * Math.PI) - 0.5 * Math.log(1 - 1 / (x * x));
+            for (let k = 0; k < K; k++) {
+                const g = ZEROS[k], a = g * L, cr = r * Math.cos(a), ci = r * Math.sin(a);
+                s -= 2 * (cr * 0.5 + ci * g) / (0.25 + g * g);
+            }
+            pts.push([x, s]);
+        }
+        polyline(ctx, v, pts, '#e11d48', 2);
+        // ghi số nguyên tố
+        ctx.fillStyle = '#475569'; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+        for (const p of primeArr) { if (p > PSI_X) break; ctx.fillText(p, v.X(p), v.Y(0) + 12); }
+        ctx.restore();
+    }
+    psiK.addEventListener('input', drawPsi);
+
+    /* ============================================================
+       Hình 10b: pi(x) - li(x)
+       ============================================================ */
+    const errX = document.getElementById('err-x');
+    function drawErr() {
+        const X = Math.round(10000 * Math.pow(100, errX.value / 1000));
+        document.getElementById('err-xv').textContent = intfmt(X);
+        const cv = document.getElementById('cv-err'), { ctx, w, h } = setup(cv);
+        const bound = x => Math.sqrt(x) * Math.log(x) / (8 * Math.PI);
+        const ym = bound(X) * 1.1;
+        const v = view(w, h, 0, X, -ym, ym * 0.6, { l: 56, r: 14, t: 14, b: 32 });
+        axes(ctx, v, { xl: 'x', yl: 'π(x) − li(x)' });
+        clipTo(ctx, v);
+        const M = 1200, up = [], dn = [], d = [];
+        for (let i = 0; i <= M; i++) {
+            const x = 2 + (X - 2) * i / M;
+            const b = bound(x);
+            up.push([x, b]); dn.push([x, -b]);
+            d.push([x, piOf(x) - li(x)]);
+        }
+        ctx.beginPath();
+        up.forEach((p, i) => i ? ctx.lineTo(v.X(p[0]), v.Y(p[1])) : ctx.moveTo(v.X(p[0]), v.Y(p[1])));
+        for (let i = dn.length - 1; i >= 0; i--) ctx.lineTo(v.X(dn[i][0]), v.Y(dn[i][1]));
+        ctx.closePath(); ctx.fillStyle = 'rgba(16,185,129,0.13)'; ctx.fill();
+        polyline(ctx, v, up, '#10b981', 1.8);
+        polyline(ctx, v, dn, '#10b981', 1.8);
+        polyline(ctx, v, d, '#7c3aed', 1.6);
+        polyline(ctx, v, [[2657, -ym], [2657, ym]], '#cbd5e1', 1, [3, 3]);
+        ctx.fillStyle = '#047857'; ctx.font = '12px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText('+√x·ln x / (8π)', v.X(X) - 6, v.Y(bound(X)) + 16);
+        ctx.fillText('−√x·ln x / (8π)', v.X(X) - 6, v.Y(-bound(X)) - 8);
+        ctx.restore();
+    }
+    errX.addEventListener('input', drawErr);
+
+    /* ============================================================
+       Khởi động
+       ============================================================ */
+    function drawAll() {
+        drawPi(); drawSquares(); drawSeries(); drawArrows(); drawReal();
+        drawCurve(); drawZ(); drawPsi(); drawErr(); drawDomain();
+    }
+    renderSieve();
+    drawAll();
+    let rt = null, lastW = window.innerWidth;
+    window.addEventListener('resize', () => {
+        if (window.innerWidth === lastW) return;
+        lastW = window.innerWidth;
+        clearTimeout(rt); rt = setTimeout(drawAll, 150);
+    });
+});
+</script>
+
+</body>
+</html>
