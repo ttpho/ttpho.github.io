@@ -1,0 +1,23 @@
+Riemann Pips · Giả thuyết Riemann — third-party material in the film
+
+Picture
+- three.js r170 (MIT) — rendering
+- Post-processing and Pip model code adapted from the Lemo-Opuscar library's Blob Simulation style (see that library's LICENSE)
+
+Fonts (SIL Open Font License 1.1; licence texts in fonts/)
+- Inter — Rasmus Andersson, github.com/google/fonts/tree/main/ofl/inter
+- Nunito — Vernon Adams, Cyreal, Jacques Le Bailly, github.com/google/fonts/tree/main/ofl/nunito
+- Fredoka — Milena Brandão, Hafontia (subset from the library's core/fonts)
+
+Voice
+- Narration: Microsoft Edge neural text-to-speech (vi-VN-HoaiMyNeural) via edge-tts (github.com/rany2/edge-tts, GPL-3.0 tool). Check Microsoft's terms before commercial use.
+- Speech check: faster-whisper (MIT), Whisper "small" model (MIT)
+
+Music samples (CC0 1.0)
+- FreePats project (freepats.zenvoid.org) — kalimba
+- VS Chamber Orchestra: Community Edition (Versilian Studios) — cellos, pizzicato cellos
+- Versilian Community Sample Library (Versilian Studios) — marimba, xylophone, glockenspiel, vibraphone (struck and bowed), harp, hang
+
+Foley: synthesized procedurally (core/audio/sfx.py).
+
+Mathematics: values computed in film.js; zeros of ζ from A. Odlyzko's tables; sources in FACTS.md.

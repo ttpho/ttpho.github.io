@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riemann Pips · Giả thuyết Riemann</title>
+<meta name="description" content="Phim ngắn 55 giây: 100 con Pip, hàm Möbius, bước đi Mertens và các không điểm của ζ trên đường Re(s) = ½.">
+<meta property="og:title" content="Riemann Pips · Giả thuyết Riemann">
+<meta property="og:description" content="Phim ngắn 55 giây giải thích giả thuyết Riemann bằng 100 con Pip.">
+<meta property="og:image" content="poster.jpg">
+<meta property="og:type" content="video.other">
+<style>
+:root{--bg:#E9E2D5;--ink:#2B2A33;--mute:#6E6A72;--card:#F5F0E6;--line:#D6CDBC;--accent:#3E5BD8;--mint:#3FAE8C}
+@media (prefers-color-scheme:dark){:root{--bg:#1C1B21;--ink:#ECE7DD;--mute:#A39EA6;--card:#26252C;--line:#3A3842;--accent:#8EA2FF;--mint:#6FD3B3}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:40px 16px 56px}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 24px}
+.player{background:#000;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.18);aspect-ratio:16/9}
+video{display:block;width:100%;height:100%}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 32px}
+.links a{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:999px;font-size:.92rem}
+.links a:hover{border-color:var(--accent);color:var(--accent)}
+h2{font-size:1.15rem;margin:28px 0 8px}
+ol{padding-left:1.3em;margin:0}
+li{margin:6px 0}
+.note{background:var(--card);border-left:3px solid var(--mint);padding:12px 16px;border-radius:6px;color:var(--ink);font-size:.95rem}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em}
+footer{color:var(--mute);font-size:.85rem;margin-top:36px;border-top:1px solid var(--line);padding-top:14px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Riemann Pips · Giả thuyết Riemann</h1>
+  <p class="sub">Phim ngắn 55 giây · lồng tiếng và phụ đề tiếng Việt</p>
+
+  <div class="player">
+    <video controls playsinline preload="metadata" poster="poster.jpg">
+      <source src="riemann-pips.mp4" type="video/mp4">
+      Trình duyệt không phát được video. <a href="riemann-pips.mp4">Tải video</a>.
+    </video>
+  </div>
+
+  <nav class="links">
+    <a href="riemann-pips.mp4" download>⬇ Tải video (MP4, 15 MB)</a>
+    <a href="subtitles_vi.srt" download>Phụ đề .srt</a>
+    <a href="/2026-11-27-gia-thuyet-riemann/">Bài viết: Giả thuyết Riemann bằng hình ảnh</a>
+  </nav>
+
+  <h2>Phim kể gì</h2>
+  <ol>
+    <li>100 con Pip trên mặt bàn, mỗi con là một số nguyên từ 1 đến 100.</li>
+    <li>Luật Möbius: 6 = 2 × 3 → <b>+1</b>, 7 nguyên tố → <b>−1</b>, 4 = 2 × 2 có thừa số lặp → <b>0</b>.</li>
+    <li>Cộng dồn μ(n) thành M(n): đám đông xếp thành một bước đi ngẫu nhiên, nằm trong hành lang ±√n.</li>
+    <li>Tua tới n = 10 000: M(10 000) = −23, vẫn trong hành lang.</li>
+    <li>Mười không điểm đầu tiên của ζ, đặt đúng độ cao, đều nằm trên đường Re(s) = ½.</li>
+  </ol>
+
+  <h2>Ghi chú toán học</h2>
+  <p class="note">Giả thuyết Riemann tương đương với M(x) = O(x<sup>1/2+ε</sup>) với mọi ε &gt; 0. Phim nói gọn là "không lớn nhanh hơn √x". Phim không khẳng định |M(x)| &lt; √x (giả thuyết Mertens), vì giả thuyết này đã bị bác bỏ (Odlyzko &amp; te Riele, 1985). Mọi con số trong phim đều tính bằng code. Nguồn xem tại <a href="src/FACTS.md">FACTS.md</a>.</p>
+
+  <footer>
+    Dựng bằng three.js theo phong cách Blob Simulation (Lemo-Opuscar). Giọng đọc: Microsoft Edge TTS (vi-VN-HoaiMyNeural). Nhạc: mẫu CC0 của FreePats và Versilian. Font: Inter, Nunito, Fredoka (OFL).
+    Xem đầy đủ trong <a href="src/CREDITS">CREDITS</a> · mã nguồn tại <a href="https://github.com/ttpho/ttpho.github.io/tree/master/riemann-pips/src">GitHub</a>.
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+[
+ {
+  "id": "v01",
+  "text": "100 con Pip. Mỗi con là một số nguyên.",
+  "say": "Một trăm con Pip. Mỗi con là một số nguyên."
+ },
+ {
+  "id": "v02",
+  "text": "Luật chơi: tách mỗi số thành thừa số nguyên tố."
+ },
+ {
+  "id": "v03",
+  "text": "6 = 2 × 3: hai thừa số, số chẵn. Bước lên một.",
+  "say": "Sáu bằng hai nhân ba: hai thừa số, số chẵn. Bước lên một."
+ },
+ {
+  "id": "v04",
+  "text": "7 chỉ có một thừa số, số lẻ. Lùi một bước.",
+  "say": "Bảy chỉ có một thừa số, số lẻ. Lùi một bước."
+ },
+ {
+  "id": "v05",
+  "text": "4 = 2 × 2, có thừa số lặp. Đứng yên.",
+  "say": "Bốn bằng hai nhân hai, có thừa số lặp. Đứng yên."
+ },
+ {
+  "id": "v06",
+  "text": "Cộng dồn lại, đám đông vẽ ra một đường đi ngẫu nhiên."
+ },
+ {
+  "id": "v07",
+  "text": "Giả thuyết Riemann: đường này không lớn nhanh hơn √x.",
+  "say": "Giả thuyết Riemann: đường này không lớn nhanh hơn căn x."
+ },
+ {
+  "id": "v08",
+  "text": "Đến 10 000, tổng chỉ là −23, trong khi √10 000 = 100.",
+  "say": "Đến mười nghìn, tổng chỉ là âm hai mươi ba, trong khi căn của nó là một trăm."
+ },
+ {
+  "id": "v09",
+  "text": "Điều này tương đương: mọi không điểm không tầm thường của hàm zeta đều nằm trên đường ½.",
+  "say": "Điều này tương đương: mọi không điểm không tầm thường của hàm zeta đều nằm trên đường một phần hai."
+ },
+ {
+  "id": "v10",
+  "text": "10 nghìn tỷ không điểm đầu tiên đều đứng đúng trên đường.",
+  "say": "Mười nghìn tỷ không điểm đầu tiên đều đứng đúng trên đường."
+ },
+ {
+  "id": "v11",
+  "text": "Còn những con tiếp theo? Chưa ai chứng minh được."
+ }
+]
