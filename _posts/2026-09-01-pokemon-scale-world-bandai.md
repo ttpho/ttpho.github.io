@@ -51,11 +51,11 @@ Danh sách mô hình **Pokemon Scale World 1/20 (BANDAI)** - vùng Kanto và evo
 | 7 | Koga & Golbat & Weezing | <img width="200" alt="Koga & Golbat & Weezing" src="https://p-bandai.com/files/seller-products/ASP0003506001/LCW1DpRncBdeMOvN5bOO.jpg" /> | ✅ | 1250K |
 | 8 | Johto/Kanto Region Sabrina & Kadabra & Mr. Mime Set | <img width="200" alt="Sabrina & Kadabra & Mr. Mime" src="https://p-bandai.com/files/seller-products/ASP0003573001/Xs17leSWLprWuuHKz2pT.jpg" /> | ✅ | 1100K |
 | 9 | Erika & Gloom & Vileplume | <img width="200" alt="Erika & Gloom & Vileplume" src="https://p-bandai.com/files/seller-products/ASP0003445001/qa1TkLxe110immJJYrrh.jpg" /> | ✅ | 1200K |
-| 10 | Giovanni & Nidoqueen & Lapras & Porygon | <img width="200" alt="Giovanni & Nidoqueen & Lapras & Porygon" src="https://p-bandai.com/files/seller-products/ASP0003312001/cTKKToqC2Mn5AP0eQont.jpg" /> | ✅ | 2070k |
+| 10 | Giovanni & Nidoqueen & Lapras & Porygon | <img width="200" alt="Giovanni & Nidoqueen & Lapras & Porygon" src="https://p-bandai.com/files/seller-products/ASP0003312001/cTKKToqC2Mn5AP0eQont.jpg" /> | ✅ | 2070K |
 | 11 | Lance & Dragonite | <img width="200" alt="Lance & Dragonite" src="https://pokevault.com/image/cache/catalog/201707/1595489153_lance-dragonite-scale-world-figure-3-500x500.jpg" /> | ✅ | 1050K |
 | 12 | Johto Region Jasmine & Steelix | <img width="200" alt="Jasmine & Steelix" src="https://pokevault.com/image/cache/catalog/202108/1740888477_pokemon-bandai-scale-world-jasmine-steelix-figure-1-500x500.jpg" /> | ✅ | 1650K |
 | 13 | Green & Arcanine | <img width="200" alt="Green & Arcanine" src="https://pokevault.com/image/cache/catalog/201707/1576069221_scalearcanine1-500x500.jpg" /> | ✅ | 1400K |
-| 14 | Kanto Region Set 3 | <img width="200" alt="Kanto Region Set 3" src="https://www.hlj.com/productimages/ban/bann83517_0.jpg" /> | ✅ | 1400k |
+| 14 | Kanto Region Set 3 | <img width="200" alt="Kanto Region Set 3" src="https://www.hlj.com/productimages/ban/bann83517_0.jpg" /> | ✅ | 1400K |
 | 15 | Leaf & Clefable & Gengar | <img width="200" alt="Leaf & Clefable & Gengar" src="https://p-bandai.com/files/seller-products/ASP0001965001/Ksn7nyEoXBeLlYt14uJx.jpg" /> | ✅ | 1260K |
 | 16 | Kanto Nidoran & Nidorino & Nidoking | <img width="200" alt="Nidoran & Nidorino & Nidoking" src="https://p-bandai.com/files/seller-products/ASP0003306002/Y2o1ffSAuzRtNO6Cbt2Z.jpg" /> | ✅ | 1380K |
 | 17 | Blaine & Magmar & Rapidash | <img width="200" alt="Blaine & Magmar & Rapidash" src="https://p-bandai.com/files/seller-products/ASP0003822001/WrobS02sn4qEcQswgJOL.jpg" /> | ✅ | 1540K |
