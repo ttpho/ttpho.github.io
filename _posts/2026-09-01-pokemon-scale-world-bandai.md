@@ -17,19 +17,25 @@ Danh sách mô hình **Pokemon Scale World 1/20 (BANDAI)** - vùng Kanto và evo
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    var checked = 0, unchecked = 0;
+    var checked = 0, unchecked = 0, sumK = 0;
     var table = document.querySelector("table");
     if (!table) return;
     table.querySelectorAll("tbody tr").forEach(function (row) {
       var text = row.textContent;
-      if (text.indexOf("✅") !== -1) checked++;
-      else if (text.indexOf("❌") !== -1) unchecked++;
+      if (text.indexOf("✅") !== -1) {
+        checked++;
+        var cells = row.querySelectorAll("td");
+        var price = parseFloat(cells[cells.length - 1].textContent.replace(/[^\d.]/g, ""));
+        if (!isNaN(price)) sumK += price;
+      } else if (text.indexOf("❌") !== -1) unchecked++;
     });
     var total = checked + unchecked;
     var percent = total ? Math.round((checked / total) * 100) : 0;
     document.getElementById("collection-stats").innerHTML =
       "✅ Đã có: <b>" + checked + "</b> · ❌ Chưa có: <b>" + unchecked +
-      "</b> · Tổng: <b>" + total + "</b> · Hoàn thành: <b>" + percent + "%</b>";
+      "</b> · Tổng: <b>" + total + "</b> · Hoàn thành: <b>" + percent + "%</b>" +
+      "<br>💰 Tổng tiền (✅): <b>" + sumK.toLocaleString("vi-VN") + "K</b> (" +
+      (sumK * 1000).toLocaleString("vi-VN") + "đ)";
   });
 </script>
 
