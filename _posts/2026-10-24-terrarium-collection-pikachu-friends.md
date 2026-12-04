@@ -7,6 +7,14 @@ thumbnail-img: https://www.serebii.net/scarletviolet/pokemon/new/small/025.png
 ---
 
 
+### Wishlist
+
+
+<img width="200"  alt="image" src="https://github.com/user-attachments/assets/5b3adb10-73f4-4c28-a777-08794123dc47" />
+
+<img width="200" alt="image" src="https://github.com/user-attachments/assets/a0cbe752-24b4-4ffc-8c44-358095a62022" />
+
+
 ### Collection
 
 <img width="360" height="348" alt="image" src="https://github.com/user-attachments/assets/050758e8-0ce3-48a7-a490-9fd9d267aaf9" />
@@ -43,10 +51,5 @@ thumbnail-img: https://www.serebii.net/scarletviolet/pokemon/new/small/025.png
 <img width="200"  alt="image" src="https://github.com/user-attachments/assets/2636a7bf-57e9-4952-be94-fdac0185d707" />
 
 
-### Wishlist
 
-
-<img width="200"  alt="image" src="https://github.com/user-attachments/assets/5b3adb10-73f4-4c28-a777-08794123dc47" />
-
-<img width="200" alt="image" src="https://github.com/user-attachments/assets/a0cbe752-24b4-4ffc-8c44-358095a62022" />
 
