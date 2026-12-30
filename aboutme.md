@@ -8,7 +8,18 @@ subtitle:
 <h3 align="center">A software engineer from Vietnam.</h3>
 
 
-### Pet project 
+### Pet project 1: Paleontology for Kids
+
+[Paleontology for Kids](https://paleontology-for-kids.vercel.app/quetzalcoatlus/) is a free educational project built to spark curiosity about deep time, fossils, and the creatures that ruled Earth long before us.
+
+Every species page—like our Quetzalcoatlus spotlight—takes research, fact-checking, illustrations, and kid-friendly writing to turn complex science into something easy and exciting to explore.
+
+
+<img width="3024" height="1532" alt="screencapture-paleontology-for-kids" src="https://github.com/user-attachments/assets/45348a4a-43a7-4e7c-b20f-11691fd68c79" />
+
+
+
+### Pet project 2: DartJ
 
 I make [DartJ](https://dartj.web.app/#/): Flutter application, parse `JSON` and generate `Dart` classes, `Kotlin` classes, `Swift` classes and `Elixir` structs. With `Dart` class, [DartJ](https://dartj.web.app/#/) is supported: [JsonSerializable](https://pub.dev/packages/json_serializable), [Equatable](https://pub.dev/packages/equatable), [freezed](https://pub.dev/packages/freezed) and [vexana](https://pub.dev/packages/vexana) 
 
