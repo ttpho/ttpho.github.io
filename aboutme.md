@@ -15,7 +15,7 @@ subtitle:
 Every species page—like our Quetzalcoatlus spotlight—takes research, fact-checking, illustrations, and kid-friendly writing to turn complex science into something easy and exciting to explore.
 
 
-<img width="3024" height="1532" alt="screencapture-paleontology-for-kids" src="https://github.com/user-attachments/assets/45348a4a-43a7-4e7c-b20f-11691fd68c79" />
+<img width="1024"  alt="screencapture-paleontology-for-kids" src="https://github.com/user-attachments/assets/45348a4a-43a7-4e7c-b20f-11691fd68c79" />
 
 
 
